@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ja" data-app="mondai">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5教科 問題集</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1f2328; --muted:#646b73; --line:#dcdad3;
+  --accent:#2f5bd3; --accent-ink:#ffffff; --ok:#1d7a46; --ok-bg:#e3f3ea; --ng:#b42318; --ng-bg:#fbe7e5;
+  --chip:#eeece6; --kbd:#f0efea; --slot:#eef2fd; --lead:#fbfaf6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17191c; --panel:#202328; --ink:#e8e9eb; --muted:#9aa1a9; --line:#363a41;
+    --accent:#7d9cf0; --accent-ink:#0f1320; --ok:#5fc48a; --ok-bg:#1d3326; --ng:#f2867b; --ng-bg:#3a2220;
+    --chip:#2b2f35; --kbd:#2b2f35; --slot:#232a3b; --lead:#1c1f23;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:16px;padding:12px 24px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+header h1{font-size:18px;margin:0 12px 0 0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--ink);padding:6px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button[aria-current="true"]{background:var(--chip);border-color:var(--line);font-weight:600}
+nav button:hover{background:var(--chip)}
+main{max-width:860px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px;overflow-x:auto}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:16px 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;padding:10px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+.btn.secondary{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn.mini{padding:4px 10px;font-size:13px;font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,nav button:focus-visible,.choice:focus-visible,.subj:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+kbd{background:var(--kbd);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:24px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.subj{display:block;text-align:left;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px 14px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation}
+.subj:hover{border-color:var(--c)}
+.subj b{font-size:19px;display:block}
+.subj .small{display:block}
+.meter{display:block;height:6px;background:var(--chip);border-radius:999px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--c,var(--accent))}
+.unit{border-top:1px solid var(--line);padding:12px 0}
+.unit:first-of-type{border-top:none}
+.unit h3{margin:0 0 2px}
+.setrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;flex-wrap:wrap}
+.setrow .nm{flex:1;min-width:12em}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);margin-right:4px;white-space:nowrap}
+.tag.s{color:#fff;background:var(--c)}
+.progress{height:6px;background:var(--chip);border-radius:999px;overflow:hidden;margin:8px 0 12px}
+.progress>i{display:block;height:100%;background:var(--accent)}
+.lead{background:var(--lead);font-size:16px;line-height:1.85}
+.lead summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
+.lead p{margin:8px 0}
+.lead table{border-collapse:collapse;margin:8px 0;font-size:15px}
+.lead th,.lead td{border:1px solid var(--line);padding:4px 10px;text-align:left;vertical-align:top}
+.lead u,.qtext u,.choice u{text-decoration-thickness:2px;text-underline-offset:4px}
+.qtext{font-size:18px;line-height:1.8}
+.qno{font-weight:700;color:var(--muted);margin-right:6px}
+.choices{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:17px;line-height:1.6;cursor:pointer;min-height:52px;touch-action:manipulation}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice .n{flex:none;font-weight:700;width:1.4em}
+.choice.picked{background:var(--slot);border-color:var(--accent)}
+.choice.correct{background:var(--ok-bg);border-color:var(--ok)}
+.choice.wrong{background:var(--ng-bg);border-color:var(--ng)}
+.choice:disabled{cursor:default}
+.feedback{margin-top:14px;font-weight:700;font-size:17px}
+.feedback.ok{color:var(--ok)} .feedback.ng{color:var(--ng)}
+.explain{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.explain p{margin:4px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;line-height:1.15;margin:0 2px}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.rad{border-top:1px solid currentColor;padding:0 1px}
+sup,sub{line-height:0}
+table.rec{width:100%;border-collapse:collapse;font-size:14px}
+table.rec th,table.rec td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.rec th{color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+.hint{font-size:13px;color:var(--muted);margin-top:12px}
+.reslist li{margin:6px 0}
+@media (hover:none){ kbd,.keys-only{display:none!important} .choice:hover:not(:disabled){border-color:var(--line)} nav button:hover{background:none} }
+.btn:active:not(:disabled),.choice:active:not(:disabled),.subj:active{transform:scale(.98)}
+@media (max-width:600px){
+  header{padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top))}
+  header h1{font-size:16px;margin:0}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--panel);border-top:1px solid var(--line);
+      padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+  nav button{font-size:12px;padding:6px 2px;min-height:48px;line-height:1.25}
+  nav kbd{display:none}
+  main{padding:12px max(12px,env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .panel{padding:14px;border-radius:10px;margin-bottom:12px}
+  h2{font-size:18px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat{padding:10px} .stat b{font-size:20px}
+  .subjects{grid-template-columns:repeat(2,1fr)}
+  .lead{font-size:15px}
+  .qtext{font-size:17px}
+  .choice{font-size:16px}
+  .lead table{font-size:13px}
+}
+</style>
+<!-- iOS版で追加 -->
+<link rel="manifest" href="manifest-mondai.webmanifest">
+<link rel="apple-touch-icon" href="icons/mondai-180.png">
+<link rel="icon" href="icons/mondai-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5教科">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202328" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<header>
+  <h1>5教科 問題集</h1>
+  <nav id="nav">
+    <button data-view="home">ホーム <kbd>H</kbd></button>
+    <button data-view="subject">問題を選ぶ <kbd>Q</kbd></button>
+    <button data-view="review">復習 <kbd>R</kbd></button>
+    <button data-view="records">学習記録 <kbd>L</kbd></button>
+  </nav>
+</header>
+<main>
+
+<section id="view-home">
+  <div class="panel">
+    <h2>今日の学習</h2>
+    <div class="stats" id="homeStats"></div>
+  </div>
+  <div class="panel">
+    <h2>教科を選ぶ</h2>
+    <div class="subjects" id="subjList"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="mixBtn">5教科ミックス 10問</button>
+      <button class="btn secondary" id="homeReviewBtn">復習する</button>
+    </div>
+    <p class="hint">愛知県公立高校入試(全問マーク式)の出題形式・レベルに合わせたオリジナル問題です。過去問ではありません。</p>
+  </div>
+  <div class="panel keys-only">
+    <h2>キーボード操作</h2>
+    <p class="small" style="margin:0"><kbd>1</kbd>〜<kbd>5</kbd> 選択肢(ア〜オ)を選ぶ ・ <kbd>Enter</kbd> 答え合わせ / 次へ ・ <kbd>B</kbd> 本文へ戻る ・ <kbd>H</kbd> <kbd>Q</kbd> <kbd>R</kbd> <kbd>L</kbd> 画面切りかえ</p>
+  </div>
+</section>
+
+<section id="view-subject" class="hidden">
+  <div class="panel">
+    <div class="row" id="subjTabs"></div>
+  </div>
+  <div id="unitList"></div>
+</section>
+
+<section id="view-quiz" class="hidden">
+  <div class="panel" id="quizHead">
+    <div class="row" style="justify-content:space-between">
+      <span id="quizTitle" style="font-weight:600"></span>
+      <span class="muted small" id="quizCount"></span>
+    </div>
+    <div class="progress"><i id="quizBar" style="width:0"></i></div>
+  </div>
+  <details class="panel lead" id="leadBox" open><summary>本文・資料</summary><div id="leadBody"></div></details>
+  <div class="panel" id="quizBox"></div>
+</section>
+
+<section id="view-records" class="hidden">
+  <div class="panel">
+    <h2>学習記録</h2>
+    <div class="stats" id="recStats"></div>
+    <h3>最近7日間の解答数</h3>
+    <div id="recDays" class="small"></div>
+  </div>
+  <div id="recSubjects"></div>
+  <div class="panel">
+    <p class="small">記録はこの端末のブラウザ内だけに保存されます(ほかの端末とは共有されません)。</p>
+    <button class="btn secondary mini" id="resetBtn">記録をすべて消す</button>
+  </div>
+</section>
+
+</main>
+<script>
+"use strict";
+const DATA = {"name": "愛知県公立高校入試対策 5教科問題集 v1", "subjects": [{"id": "eigo", "name": "英語", "color": "#2f5bd3", "units": [{"id": "e1", "name": "対話文の空所補充", "desc": "対話の流れに合う英文を選ぶ問題。前後の文、とくに直後の応答をよく見る。", "sets": [{"id": "e1-1", "title": "短い対話", "lead": "", "qs": [{"id": "e1-1-1", "q": "A: Hi, Ken. You look tired. (　　　)<br>B: I studied until midnight for today's test.", "c": ["How about you?", "Where are you going?", "Can I help you?", "What's wrong?"], "a": [3], "e": "B が「今日のテストのために夜中まで勉強した」と疲れている理由を答えているので、「どうしたの?」と様子をたずねる What's wrong? が合う。"}, {"id": "e1-1-2", "q": "A: Shall I carry your bag?<br>B: (　　　) It's very heavy.", "c": ["That's too bad.", "Yes, please.", "You're welcome.", "No, I'm not."], "a": [1], "e": "Shall I ~? は「(私が)~しましょうか」という申し出。直後に「とても重いの」と続くので、申し出を受ける Yes, please. が合う。"}, {"id": "e1-1-3", "q": "A: How long have you lived in Nagoya?<br>B: (　　　)", "c": ["By bus.", "Five years ago.", "Twice a week.", "For five years."], "a": [3], "e": "How long have you lived ~? は現在完了の継続で「どのくらいの間住んでいるか」をたずねている。期間を表す For five years. が合う。"}, {"id": "e1-1-4", "q": "A: I'm going to see a movie this Sunday. Would you like to come with me?<br>B: I'd love to, but (　　　)", "c": ["I have to practice tennis that day.", "I'm free on Sunday.", "the movie is very popular.", "I like movies very much."], "a": [0], "e": "I'd love to, but ~「行きたいけれど~」のあとには、誘いを断る理由が来る。日曜日にテニスの練習があるという ア が合う。"}, {"id": "e1-1-5", "q": "A: Excuse me. Could you tell me the way to the station?<br>B: Sure. (　　　)", "c": ["I don't have a station.", "It takes about ten yen.", "The train is very fast.", "Go straight and turn left at the second corner."], "a": [3], "e": "駅への道順をたずねられているので、道案内をしている文が合う。turn left at the second corner「2つ目の角を左に曲がる」。"}, {"id": "e1-1-6", "q": "A: This cake is delicious! Did you make it?<br>B: Yes. (　　　)<br>A: Yes, please. I'd love some more.", "c": ["Do you know how to make it?", "Where did you eat it?", "Did you buy it?", "Would you like another piece?"], "a": [3], "e": "A が最後に「はい、お願いします。もっとほしいです」と答えているので、B は「もう1切れいかが?」とすすめている。Would you like ~? は「~はいかがですか」。"}]}]}, {"id": "e2", "name": "語句・語形の選択", "desc": "文法の知識を使って、文の意味が通る語句を選ぶ問題。", "sets": [{"id": "e2-1", "title": "語句の選択", "lead": "", "qs": [{"id": "e2-1-1", "q": "The boy (　　　) under the tree is my brother.", "c": ["sits", "to sit", "sitting", "sat"], "a": [2], "e": "「木の下にすわっている少年」。名詞 The boy を後ろから説明する現在分詞 sitting が合う。is があるので sits や sat は入らない。"}, {"id": "e2-1-2", "q": "This is the book (　　　) my uncle gave me last year.", "c": ["that", "what", "where", "who"], "a": [0], "e": "先行詞 the book は「もの」なので、目的格の関係代名詞 that(または which)を使う。who は人のとき。"}, {"id": "e2-1-3", "q": "I wish I (　　　) a bird. I could fly to you.", "c": ["am", "have been", "will be", "were"], "a": [3], "e": "I wish ~ は「(実際はちがうが)~ならいいのに」という仮定法。be 動詞は主語に関係なく were を使うことが多い。"}, {"id": "e2-1-4", "q": "She has (　　　) finished her homework, so she can watch TV now.", "c": ["ever", "already", "since", "yet"], "a": [1], "e": "現在完了の完了用法。肯定文で「もう~した」は already。yet は疑問文・否定文で使う。"}, {"id": "e2-1-5", "q": "My mother told me (　　　) my room before dinner.", "c": ["cleaning", "clean", "cleaned", "to clean"], "a": [3], "e": "tell + 人 + to ~ で「(人)に~するように言う」。"}, {"id": "e2-1-6", "q": "Mt. Fuji is (　　　) than any other mountain in Japan.", "c": ["higher", "the highest", "highest", "high"], "a": [0], "e": "比較級 + than any other + 単数名詞 で「ほかのどの~よりも…」=「いちばん…」。比較級の higher が入る。"}]}]}, {"id": "e3", "name": "対話文の読解", "desc": "長めの対話文を読んで、空所補充や内容理解に答える。誰が何を言ったかを整理しながら読む。", "sets": [{"id": "e3-1", "title": "給食の食べ残しを減らそう", "lead": "<p>Mika is talking with Ms. Brown, an ALT at her school.<\/p><p><b>Mika:<\/b> Ms. Brown, can I talk to you about our class project?<br><b>Ms. Brown:<\/b> Sure, Mika. What is it about?<br><b>Mika:<\/b> Food waste. Last week, our class checked how much school lunch was left in our classroom. We found that about two kilograms of food were thrown away every day.<br><b>Ms. Brown:<\/b> Two kilograms? That's a lot. Which food was left the most?<br><b>Mika:<\/b> Vegetables. Many students said they didn't like the taste of some vegetables. [ ① ]<br><b>Ms. Brown:<\/b> I see. In my country, some schools have a garden. Students grow vegetables and cook them. When they grow vegetables by themselves, they become more interested in eating them.<br><b>Mika:<\/b> That's a great idea! But our school doesn't have a big garden.<br><b>Ms. Brown:<\/b> You don't need a big one. You can use pots on the balcony. Tomatoes and green peppers are easy to grow.<br><b>Mika:<\/b> Green peppers! Many of my classmates don't like them. If they grow green peppers themselves, they may want to try them.<br><b>Ms. Brown:<\/b> Exactly. Also, you can make a poster that shows how hard farmers work to grow vegetables.<br><b>Mika:<\/b> Thank you, Ms. Brown. I'll share these ideas with my classmates tomorrow.<\/p><p class='small muted'>(注)waste 無駄・ごみ　thrown away 捨てられる　grow 育てる　pot 鉢　balcony ベランダ　green pepper ピーマン<\/p>", "qs": [{"id": "e3-1-1", "q": "[ ① ] に入る最も適当な英文を選びなさい。", "c": ["They want more vegetables.", "I didn't check it.", "I think we should do something about it.", "So we ate all of them."], "a": [2], "e": "直前で「野菜の味が好きではない生徒が多い」と問題点を述べ、このあと Ms. Brown が解決策を提案しているので、「何とかすべきだと思う」が合う。"}, {"id": "e3-1-2", "q": "What did Mika's class find last week?", "c": ["About two kilograms of food were thrown away every day.", "Vegetables were the most popular food.", "Farmers grew vegetables at school.", "Their school had a big garden."], "a": [0], "e": "Mika の2回目の発言 We found that about two kilograms of food were thrown away every day. から。"}, {"id": "e3-1-3", "q": "Why does Ms. Brown talk about schools in her country?", "c": ["Because the schools there have no balcony.", "Because farmers there make posters.", "Because students there become more interested in eating vegetables they grow.", "Because students there don't eat school lunch."], "a": [2], "e": "Ms. Brown は「自分で野菜を育てると、食べることにもっと興味をもつようになる」と、食べ残しを減らすヒントとして紹介している。"}, {"id": "e3-1-4", "q": "本文の内容に合うものを選びなさい。", "c": ["Mika's school has a big garden.", "Ms. Brown will make a poster for Mika's class.", "Mika likes green peppers the most.", "Ms. Brown says students can use pots to grow vegetables."], "a": [3], "e": "Ms. Brown は You can use pots on the balcony. と言っている。学校には大きな庭はなく、ポスターを作るのは Mika たち。Mika がピーマンを好きだという内容はない。"}]}]}, {"id": "e4", "name": "説明文・スピーチの読解", "desc": "英文の段落ごとの要点をつかみ、内容理解・内容一致・題名を答える。", "sets": [{"id": "e4-1", "title": "からくり人形", "lead": "<p>[1] Have you ever seen a karakuri doll? Karakuri dolls are Japanese mechanical dolls. They were very popular in the Edo period. People enjoyed watching them move as if they were alive.<\/p><p>[2] One famous karakuri doll is the tea-serving doll. When you put a cup of tea on the tray the doll holds, it starts to walk toward a guest. When the guest takes the cup, the doll stops. After the guest puts the empty cup back on the tray, the doll turns around and goes back. It does not use electricity. It moves with a spring and many small wooden gears inside its body.<\/p><p>[3] In some towns in Aichi, you can see karakuri dolls at festivals. Large floats called <i>dashi<\/i> carry dolls on top, and people move the dolls with strings from inside the floats. These skills have been passed down from generation to generation for hundreds of years.<\/p><p>[4] Today, some engineers say that karakuri dolls are like the ancestors of robots. Both karakuri dolls and robots are made to move by themselves and to help or please people. Learning about old technology may give us new ideas for the future.<\/p><p class='small muted'>(注)mechanical 機械じかけの　as if ~ まるで~のように　tray お盆　spring ぜんまい・ばね　gear 歯車　float 山車(だし)　string 糸　passed down 受け継がれる　ancestor 祖先<\/p>", "qs": [{"id": "e4-1-1", "q": "What makes the tea-serving doll move?", "c": ["A spring and small wooden gears.", "Water inside the tray.", "Electricity.", "People pulling strings."], "a": [0], "e": "段落[2]の最後 It moves with a spring and many small wooden gears inside its body. から。電気は使わない。"}, {"id": "e4-1-2", "q": "When does the tea-serving doll stop?", "c": ["When the cup is put on the tray.", "When the guest takes the cup.", "When the spring is broken.", "When the guest says thank you."], "a": [1], "e": "段落[2] When the guest takes the cup, the doll stops. から。お茶を置くと歩き出し、取ると止まる。"}, {"id": "e4-1-3", "q": "How do people move the dolls on the floats at festivals?", "c": ["The dolls move with the wind.", "They use computers.", "They use strings from inside the floats.", "They push the dolls by hand from the street."], "a": [2], "e": "段落[3] people move the dolls with strings from inside the floats から。"}, {"id": "e4-1-4", "q": "本文の内容に合うものを選びなさい。", "c": ["Some engineers think karakuri dolls are like the ancestors of robots.", "The dolls on the floats move with electricity.", "The tea-serving doll never comes back to its owner.", "Karakuri dolls were first made after robots."], "a": [0], "e": "段落[4]の内容。からくり人形は江戸時代に人気があり、ロボットより先にある。茶運び人形は空の茶わんを置くと戻ってくる。"}, {"id": "e4-1-5", "q": "この文章の題名として最も適当なものを選びなさい。", "c": ["Popular Festivals in Tokyo", "How to Make Delicious Tea", "Robots Working in Space", "Karakuri Dolls: Old Technology with New Ideas"], "a": [3], "e": "からくり人形のしくみ・祭りでの伝承・ロボットとのつながりを述べ、「古い技術が未来の新しいアイデアになる」とまとめている。"}]}, {"id": "e4-2", "title": "みんなのためのデザイン(スピーチ)", "lead": "<p>Last summer, my grandfather stayed in the hospital, and I often visited him. He couldn't see well because of his eye illness. One day, when he was going to take a shower, he said, \"I can't tell which bottle is shampoo.\" Then I noticed something. The shampoo bottle had small lines on its side, but the other bottle didn't. When I told him about it, he touched the bottles and smiled. \"Now I can use it without help,\" he said.<\/p><p>After that, I became interested in things like this. They are examples of universal design. Universal design means making things that are easy for many people to use, such as children, elderly people, and people with disabilities. For example, some buses have low floors, so people can get on easily. Some signs use pictures instead of words, so people who cannot read Japanese can understand them.<\/p><p>I learned one important thing. Universal design is not only for some special people. Everyone can be helped by it. When you are carrying heavy bags, a low-floor bus is useful for you, too.<\/p><p>I want to become a designer in the future. I will make things that are kind to everyone. Let's look around us. You may find universal design near you.<\/p><p class='small muted'>(注)illness 病気　tell ~ 見分ける　notice 気づく　universal design ユニバーサルデザイン　elderly 年配の　disability 障がい　floor 床<\/p>", "qs": [{"id": "e4-2-1", "q": "Why did the grandfather say, \"I can't tell which bottle is shampoo\"?", "c": ["Because the bottles were too heavy.", "Because he couldn't see well.", "Because there was no shampoo.", "Because he didn't like shampoo."], "a": [1], "e": "第1段落 He couldn't see well because of his eye illness. から。目が見えにくく、ボトルの区別がつかなかった。"}, {"id": "e4-2-2", "q": "What does \"universal design\" mean in this speech?", "c": ["Making buses faster.", "Making things only for doctors.", "Making things that are easy for many people to use.", "Making signs with many words."], "a": [2], "e": "第2段落 Universal design means making things that are easy for many people to use から。"}, {"id": "e4-2-3", "q": "What did the speaker learn?", "c": ["Universal design can help everyone, not only some special people.", "Pictures are more difficult than words.", "Shampoo bottles should be bigger.", "Low-floor buses are only for elderly people."], "a": [0], "e": "第3段落 Universal design is not only for some special people. Everyone can be helped by it. から。"}, {"id": "e4-2-4", "q": "本文の内容に合うものを<b>2つ<\/b>選びなさい。", "c": ["The speaker wants to be a doctor in the future.", "The speaker made the lines on the shampoo bottle.", "Some signs use pictures so that more people can understand them.", "The speaker thinks low-floor buses are useful only for children.", "The speaker's grandfather was in the hospital last summer."], "a": [2, 4], "e": "祖父は去年の夏に入院していた。絵を使った標識は日本語が読めない人にもわかる。話し手の夢はデザイナーで、低床バスは重い荷物を持つ人など誰にでも役立つと述べている。"}]}]}, {"id": "e5", "name": "資料の読み取り", "desc": "お知らせ・表などの英文資料から必要な情報を探す問題。日付・時間・条件(注意書き)に注意。", "sets": [{"id": "e5-1", "title": "図書館のイベント案内", "lead": "<p style='text-align:center'><b>Midori City Library<br>Summer Events for Junior High School Students<\/b><\/p><table><tr><th>Event<\/th><th>Date / Time<\/th><th>Place<\/th><\/tr><tr><td>English Picture Book Reading<br><span class='small'>Read English picture books to small children.<\/span><\/td><td>July 27 (Sat.)<br>10:00 – 11:30<\/td><td>Children's Room<\/td><\/tr><tr><td>Science Workshop<br><span class='small'>Make a paper rocket and fly it.<\/span><\/td><td>August 3 (Sat.)<br>13:00 – 15:00<\/td><td>Meeting Room A<\/td><\/tr><tr><td>Book Review Contest<br><span class='small'>Write about your favorite book in 400 Japanese characters.<\/span><\/td><td>Deadline: August 20<\/td><td>Send it by e-mail<\/td><\/tr><\/table><p class='small'>* For the Picture Book Reading and the Science Workshop, please sign up at the front desk by July 20. Only 20 students can join each event.<br>* You don't need to sign up for the Book Review Contest.<\/p><p class='small muted'>(注)workshop 体験教室　review 感想・批評　deadline しめきり　sign up 申しこむ<\/p>", "qs": [{"id": "e5-1-1", "q": "What do you need to do if you want to join the Science Workshop?", "c": ["Bring a paper rocket from home.", "Come to the Children's Room on July 27.", "Send an e-mail by August 20.", "Sign up at the front desk by July 20."], "a": [3], "e": "注意書きの1つ目 please sign up at the front desk by July 20 から。"}, {"id": "e5-1-2", "q": "Takuya says, \"I like small kids, and I want to use English.\" Which event is the best for him?", "c": ["English Picture Book Reading", "None of them", "Science Workshop", "Book Review Contest"], "a": [0], "e": "小さい子どもに英語の絵本を読む English Picture Book Reading が合う。"}, {"id": "e5-1-3", "q": "案内の内容に合うものを選びなさい。", "c": ["Fifty students can join the Picture Book Reading.", "The Science Workshop is held in the morning.", "The Book Review Contest is held in the Children's Room.", "Students don't need to sign up for the Book Review Contest."], "a": [3], "e": "注意書きの2つ目から。サイエンス教室は午後(13:00から)、各イベントの定員は20人、感想文コンテストはメールで送る。"}]}]}]}, {"id": "suugaku", "name": "数学", "color": "#c2410c", "units": [{"id": "m1", "name": "計算・小問", "desc": "大問1の小問集合でよく出る計算。符号・累乗・平方根・展開と因数分解を確実に。", "sets": [{"id": "m1-1", "title": "数と式の計算", "lead": "", "qs": [{"id": "m1-1-1", "q": "7 − 3 × (−4) を計算しなさい。", "c": ["16", "19", "−5", "4"], "a": [1], "e": "かけ算を先に計算する。3 × (−4) = −12 なので、7 − (−12) = 7 + 12 = 19。"}, {"id": "m1-1-2", "q": "(−3)<sup>2<\/sup> − 2<sup>3<\/sup> を計算しなさい。", "c": ["−1", "17", "−17", "1"], "a": [3], "e": "(−3)<sup>2<\/sup> = 9、2<sup>3<\/sup> = 8 なので 9 − 8 = 1。−3<sup>2<\/sup>(= −9)とのちがいに注意。"}, {"id": "m1-1-3", "q": "8a<sup>2<\/sup>b ÷ 4ab × 3b を計算しなさい。", "c": ["6a<sup>2<\/sup>b", "6ab", "<span class=\"frac\"><span>2a<\/span><span>3b<\/span><\/span>", "24a<sup>2<\/sup>b<sup>3<\/sup>"], "a": [1], "e": "わり算はかけ算になおして1つの式にする。8a<sup>2<\/sup>b × 3b ÷ 4ab = 24a<sup>2<\/sup>b<sup>2<\/sup> ÷ 4ab = 6ab。÷4ab × 3b を ÷(4ab × 3b) と計算しないこと。"}, {"id": "m1-1-4", "q": "√<span class=\"rad\">48<\/span> − √<span class=\"rad\">12<\/span> + √<span class=\"rad\">3<\/span> を計算しなさい。", "c": ["√<span class=\"rad\">39<\/span>", "3√<span class=\"rad\">3<\/span>", "7√<span class=\"rad\">3<\/span>", "5√<span class=\"rad\">3<\/span>"], "a": [1], "e": "√<span class=\"rad\">48<\/span> = 4√<span class=\"rad\">3<\/span>、√<span class=\"rad\">12<\/span> = 2√<span class=\"rad\">3<\/span> なので、4√<span class=\"rad\">3<\/span> − 2√<span class=\"rad\">3<\/span> + √<span class=\"rad\">3<\/span> = 3√<span class=\"rad\">3<\/span>。"}, {"id": "m1-1-5", "q": "(x + 3)(x − 5) − (x − 1)<sup>2<\/sup> を計算しなさい。", "c": ["4x − 14", "−16", "−4x − 16", "−14"], "a": [1], "e": "(x + 3)(x − 5) = x<sup>2<\/sup> − 2x − 15、(x − 1)<sup>2<\/sup> = x<sup>2<\/sup> − 2x + 1。ひくと x<sup>2<\/sup> と −2x が消えて −15 − 1 = −16。"}, {"id": "m1-1-6", "q": "(√<span class=\"rad\">6<\/span> + √<span class=\"rad\">2<\/span>)(√<span class=\"rad\">6<\/span> − √<span class=\"rad\">2<\/span>) を計算しなさい。", "c": ["4", "8", "2√<span class=\"rad\">3<\/span>", "4√<span class=\"rad\">3<\/span>"], "a": [0], "e": "(a + b)(a − b) = a<sup>2<\/sup> − b<sup>2<\/sup> を使う。6 − 2 = 4。"}, {"id": "m1-1-7", "q": "a = −2、b = 3 のとき、3(a − 2b) − (a − 5b) の値を求めなさい。", "c": ["−13", "−7", "−1", "7"], "a": [1], "e": "先に式を簡単にする。3a − 6b − a + 5b = 2a − b。これに代入して 2 × (−2) − 3 = −7。"}, {"id": "m1-1-8", "q": "n を自然数とする。√<span class=\"rad\">54n<\/span> が自然数となる最も小さい n の値を求めなさい。", "c": ["2", "6", "3", "54"], "a": [1], "e": "54 = 2 × 3<sup>3<\/sup> = 2 × 3 × 3<sup>2<\/sup>。根号の中が平方数になるには 2 × 3 = 6 をかければよい。54 × 6 = 324 = 18<sup>2<\/sup>。"}]}, {"id": "m1-2", "title": "因数分解・2次方程式", "lead": "", "qs": [{"id": "m1-2-1", "q": "x<sup>2<\/sup> − 2x − 24 を因数分解しなさい。", "c": ["(x − 12)(x + 2)", "(x − 8)(x + 3)", "(x + 6)(x − 4)", "(x − 6)(x + 4)"], "a": [3], "e": "かけて −24、たして −2 になる2数は −6 と 4。"}, {"id": "m1-2-2", "q": "2次方程式 x<sup>2<\/sup> + 5x + 3 = 0 を解きなさい。", "c": ["x = <span class=\"frac\"><span>−5 ± √<span class=\"rad\">37<\/span><\/span><span>2<\/span><\/span>", "x = <span class=\"frac\"><span>−5 ± √<span class=\"rad\">13<\/span><\/span><span>2<\/span><\/span>", "x = <span class=\"frac\"><span>5 ± √<span class=\"rad\">13<\/span><\/span><span>2<\/span><\/span>", "x = −2, −3"], "a": [1], "e": "解の公式で a = 1, b = 5, c = 3。x = <span class=\"frac\"><span>−5 ± √<span class=\"rad\">25 − 12<\/span><\/span><span>2<\/span><\/span> = <span class=\"frac\"><span>−5 ± √<span class=\"rad\">13<\/span><\/span><span>2<\/span><\/span>。"}, {"id": "m1-2-3", "q": "2次方程式 x<sup>2<\/sup> + ax + 12 = 0 の解の1つが 3 のとき、a の値ともう1つの解の組み合わせとして正しいものを選びなさい。", "c": ["a = −1、もう1つの解は 4", "a = 7、もう1つの解は −4", "a = −7、もう1つの解は 4", "a = −7、もう1つの解は −4"], "a": [2], "e": "x = 3 を代入すると 9 + 3a + 12 = 0 より a = −7。x<sup>2<\/sup> − 7x + 12 = (x − 3)(x − 4) = 0 なので、もう1つの解は 4。"}]}]}, {"id": "m2", "name": "方程式の利用", "desc": "文章題は「何を x とするか」を決め、数量の関係を式に表す。答えが問題に合うかも確かめる。", "sets": [{"id": "m2-1", "title": "1次方程式・連立方程式", "lead": "", "qs": [{"id": "m2-1-1", "q": "1次方程式 3x − 7 = 5x + 9 を解きなさい。", "c": ["x = 1", "x = −8", "x = −1", "x = 8"], "a": [1], "e": "移項して 3x − 5x = 9 + 7、−2x = 16、x = −8。"}, {"id": "m2-1-2", "q": "連立方程式 2x + 3y = 7、x − y = 1 を解きなさい。", "c": ["x = 1, y = 2", "x = −1, y = 3", "x = 3, y = 2", "x = 2, y = 1"], "a": [3], "e": "2つ目から x = y + 1。1つ目に代入して 2(y + 1) + 3y = 7、5y = 5、y = 1。x = 2。"}, {"id": "m2-1-3", "q": "1個120円のりんごと1個80円のみかんを合わせて15個買ったところ、代金の合計は1,560円だった。りんごを何個買ったか。", "c": ["7個", "9個", "6個", "8個"], "a": [1], "e": "りんごを x 個とすると 120x + 80(15 − x) = 1560。40x + 1200 = 1560、x = 9。"}, {"id": "m2-1-4", "q": "ある中学校の昨年の生徒数は500人だった。今年は、昨年と比べて男子が10%増え、女子が5%減ったので、全体で8人増えた。昨年の男子の人数を求めなさい。", "c": ["200人", "242人", "220人", "280人"], "a": [2], "e": "昨年の男子を x 人、女子を y 人とすると、x + y = 500、0.1x − 0.05y = 8。y = 500 − x を代入して 0.15x − 25 = 8、x = 220。(今年の男子は 242 人)"}, {"id": "m2-1-5", "q": "連続する3つの自然数がある。最も小さい数と最も大きい数の積は、真ん中の数の4倍より11大きい。最も小さい数を求めなさい。", "c": ["6", "7", "4", "5"], "a": [3], "e": "真ん中の数を n とすると (n − 1)(n + 1) = 4n + 11。n<sup>2<\/sup> − 4n − 12 = 0、(n − 6)(n + 2) = 0。n は自然数なので n = 6、最も小さい数は 5。"}]}]}, {"id": "m3", "name": "関数", "desc": "比例・反比例、1次関数、関数 y = ax<sup>2<\/sup>。グラフの交点や面積の問題は座標を文字で置いて考える。", "sets": [{"id": "m3-1", "title": "関数の基本", "lead": "", "qs": [{"id": "m3-1-1", "q": "y は x に反比例し、x = 3 のとき y = −8 である。x = −6 のときの y の値を求めなさい。", "c": ["4", "−16", "16", "−4"], "a": [0], "e": "y = <span class=\"frac\"><span>a<\/span><span>x<\/span><\/span> に代入して a = 3 × (−8) = −24。x = −6 のとき y = −24 ÷ (−6) = 4。"}, {"id": "m3-1-2", "q": "2点 (−1, 5)、(3, −3) を通る直線の式を求めなさい。", "c": ["y = −2x + 7", "y = −x + 4", "y = −2x + 3", "y = 2x + 7"], "a": [2], "e": "傾きは (−3 − 5) ÷ (3 − (−1)) = −8 ÷ 4 = −2。y = −2x + b に (−1, 5) を代入して 5 = 2 + b、b = 3。"}, {"id": "m3-1-3", "q": "関数 y = ax<sup>2<\/sup> について、x の値が 1 から 3 まで増加するときの変化の割合が 8 である。a の値を求めなさい。", "c": ["2", "1", "4", "<span class=\"frac\"><span>8<\/span><span>9<\/span><\/span>"], "a": [0], "e": "変化の割合は (9a − a) ÷ (3 − 1) = 4a。4a = 8 より a = 2。(y = ax<sup>2<\/sup> で x が p から q まで増加するときの変化の割合は a(p + q))"}, {"id": "m3-1-4", "q": "関数 y = x<sup>2<\/sup> について、x の変域が −2 ≦ x ≦ 4 のときの y の変域を求めなさい。", "c": ["4 ≦ y ≦ 16", "0 ≦ y ≦ 16", "−4 ≦ y ≦ 16", "0 ≦ y ≦ 4"], "a": [1], "e": "x の変域に 0 をふくむので、y の最小値は 0。最大値は x = 4 のときの 16。"}, {"id": "m3-1-5", "q": "水そうに水が 10L 入っている。ここに毎分 4L ずつ水を入れる。水を入れ始めてから x 分後の水の量を y L とするとき、水の量が 50L になるのは何分後か。", "c": ["10分後", "8分後", "12分後", "15分後"], "a": [0], "e": "y = 4x + 10。y = 50 を代入して 4x = 40、x = 10。"}]}, {"id": "m3-2", "title": "放物線と直線", "lead": "<p>下の図のように、関数 y = x<sup>2<\/sup> のグラフと直線 y = x + 6 が 2点 A、B で交わっている。点 A の x 座標は点 B の x 座標より小さい。O は原点である。<\/p><svg viewBox='-120 -20 260 230' width='260' style='max-width:100%;display:block;margin:8px auto' aria-label='放物線と直線の図'><g stroke='currentColor' fill='none' stroke-width='1'><line x1='-110' y1='190' x2='130' y2='190'/><line x1='0' y1='205' x2='0' y2='-15'/><\/g><path d='M-60 10 Q0 370 60 10' stroke='currentColor' fill='none' stroke-width='1.5' transform='translate(0,0)'/><line x1='-80' y1='150' x2='75' y2='-5' stroke='currentColor' stroke-width='1.5'/><g font-size='13' fill='currentColor'><text x='-58' y='106'>A<\/text><text x='68' y='45'>B<\/text><text x='4' y='204'>O<\/text><text x='122' y='186'>x<\/text><text x='6' y='-6'>y<\/text><\/g><circle cx='-40' cy='110' r='3' fill='currentColor'/><circle cx='60' cy='10' r='3' fill='currentColor'/><\/svg>", "qs": [{"id": "m3-2-1", "q": "点 B の座標を求めなさい。", "c": ["(3, 6)", "(−2, 4)", "(2, 4)", "(3, 9)"], "a": [3], "e": "x<sup>2<\/sup> = x + 6 より x<sup>2<\/sup> − x − 6 = 0、(x − 3)(x + 2) = 0。x = 3, −2。B は x 座標が大きいほうなので (3, 9)。A は (−2, 4)。"}, {"id": "m3-2-2", "q": "△OAB の面積を求めなさい。", "c": ["18", "12", "15", "30"], "a": [2], "e": "直線と y 軸の交点を C(0, 6) とすると、△OAB = △OAC + △OBC = ½ × 6 × 2 + ½ × 6 × 3 = 6 + 9 = 15。"}, {"id": "m3-2-3", "q": "原点 O を通り、△OAB の面積を2等分する直線の式を求めなさい。", "c": ["y = <span class=\"frac\"><span>13<\/span><span>2<\/span><\/span>x", "y = 13x", "y = 6x", "y = 3x"], "a": [1], "e": "三角形の頂点を通り面積を2等分する直線は、向かい合う辺の中点を通る。AB の中点は (<span class=\"frac\"><span>−2 + 3<\/span><span>2<\/span><\/span>, <span class=\"frac\"><span>4 + 9<\/span><span>2<\/span><\/span>) = (<span class=\"frac\"><span>1<\/span><span>2<\/span><\/span>, <span class=\"frac\"><span>13<\/span><span>2<\/span><\/span>)。傾きは <span class=\"frac\"><span>13<\/span><span>2<\/span><\/span> ÷ <span class=\"frac\"><span>1<\/span><span>2<\/span><\/span> = 13。"}]}]}, {"id": "m4", "name": "図形", "desc": "角度・合同と相似・三平方の定理・円・空間図形。補助線や相似な三角形を見つけるのがコツ。", "sets": [{"id": "m4-1", "title": "平面図形", "lead": "", "qs": [{"id": "m4-1-1", "q": "内角の和が 1260° である多角形は何角形か。", "c": ["九角形", "十角形", "八角形", "七角形"], "a": [0], "e": "n 角形の内角の和は 180° × (n − 2)。180(n − 2) = 1260 より n − 2 = 7、n = 9。"}, {"id": "m4-1-2", "q": "AB = AC の二等辺三角形 ABC で ∠A = 40° とする。∠B の二等分線と辺 AC の交点を D とするとき、∠BDC の大きさを求めなさい。", "c": ["105°", "70°", "80°", "75°"], "a": [3], "e": "∠B = ∠C = (180° − 40°) ÷ 2 = 70°。∠DBC = 35° なので、△DBC で ∠BDC = 180° − 35° − 70° = 75°。(∠BDC は △ABD の外角として 40° + 35° = 75° とも求められる)"}, {"id": "m4-1-3", "q": "円 O の周上に3点 A、B、C があり、∠AOB = 110° である。点 C が弧 AB(短いほう)をふくまない側にあるとき、∠ACB の大きさを求めなさい。", "c": ["110°", "125°", "55°", "70°"], "a": [2], "e": "同じ弧に対する円周角は中心角の半分。110° ÷ 2 = 55°。"}, {"id": "m4-1-4", "q": "1辺の長さが 6cm の正三角形の面積を求めなさい。", "c": ["18√<span class=\"rad\">3<\/span> cm<sup>2<\/sup>", "36 cm<sup>2<\/sup>", "12√<span class=\"rad\">3<\/span> cm<sup>2<\/sup>", "9√<span class=\"rad\">3<\/span> cm<sup>2<\/sup>"], "a": [3], "e": "高さは三平方の定理より √<span class=\"rad\">6<sup>2<\/sup> − 3<sup>2<\/sup><\/span> = √<span class=\"rad\">27<\/span> = 3√<span class=\"rad\">3<\/span> cm。面積は ½ × 6 × 3√<span class=\"rad\">3<\/span> = 9√<span class=\"rad\">3<\/span> cm<sup>2<\/sup>。"}, {"id": "m4-1-5", "q": "△ABC の辺 AB 上に点 D、辺 AC 上に点 E があり、DE // BC である。AD : DB = 2 : 3、BC = 15cm のとき、DE の長さを求めなさい。", "c": ["7.5cm", "6cm", "10cm", "9cm"], "a": [1], "e": "△ADE ∽ △ABC で、相似比は AD : AB = 2 : 5。DE = 15 × ⅖ = 6cm。"}, {"id": "m4-1-6", "q": "相似な2つの三角形があり、相似比は 2 : 3 である。小さいほうの面積が 12cm<sup>2<\/sup> のとき、大きいほうの面積を求めなさい。", "c": ["24cm<sup>2<\/sup>", "27cm<sup>2<\/sup>", "18cm<sup>2<\/sup>", "36cm<sup>2<\/sup>"], "a": [1], "e": "面積比は相似比の2乗で 4 : 9。12 × 9 ÷ 4 = 27cm<sup>2<\/sup>。"}]}, {"id": "m4-2", "title": "空間図形", "lead": "", "qs": [{"id": "m4-2-1", "q": "底面の半径が 3cm、高さが 4cm の円錐の表面積を求めなさい。ただし、円周率は π とする。", "c": ["12π cm<sup>2<\/sup>", "33π cm<sup>2<\/sup>", "24π cm<sup>2<\/sup>", "15π cm<sup>2<\/sup>"], "a": [2], "e": "母線の長さは √<span class=\"rad\">3<sup>2<\/sup> + 4<sup>2<\/sup><\/span> = 5cm。側面積は π × 母線 × 半径 = π × 5 × 3 = 15π、底面積は 9π。合わせて 24π cm<sup>2<\/sup>。"}, {"id": "m4-2-2", "q": "半径 3cm の球の体積を求めなさい。ただし、円周率は π とする。", "c": ["27π cm<sup>3<\/sup>", "12π cm<sup>3<\/sup>", "36π cm<sup>3<\/sup>", "108π cm<sup>3<\/sup>"], "a": [2], "e": "球の体積は <span class=\"frac\"><span>4<\/span><span>3<\/span><\/span>πr<sup>3<\/sup>。<span class=\"frac\"><span>4<\/span><span>3<\/span><\/span> × π × 27 = 36π cm<sup>3<\/sup>。"}, {"id": "m4-2-3", "q": "1辺が 4cm の立方体 ABCD−EFGH で、対角線 AG の長さを求めなさい。", "c": ["8cm", "4√<span class=\"rad\">2<\/span> cm", "4√<span class=\"rad\">3<\/span> cm", "12cm"], "a": [2], "e": "AC = 4√<span class=\"rad\">2<\/span> cm(正方形の対角線)。△ACG は直角三角形なので AG = √<span class=\"rad\">(4√<span class=\"rad\">2<\/span>)<sup>2<\/sup> + 4<sup>2<\/sup><\/span> = √<span class=\"rad\">48<\/span> = 4√<span class=\"rad\">3<\/span> cm。"}]}]}, {"id": "m5", "name": "確率・データの活用", "desc": "確率は「全部で何通り」「そのうち何通り」を表や樹形図で数える。データは平均値・中央値・最頻値・四分位数。", "sets": [{"id": "m5-1", "title": "確率", "lead": "", "qs": [{"id": "m5-1-1", "q": "大小2つのさいころを同時に投げるとき、出る目の数の和が 5 になる確率を求めなさい。", "c": ["<span class=\"frac\"><span>5<\/span><span>36<\/span><\/span>", "<span class=\"frac\"><span>1<\/span><span>9<\/span><\/span>", "<span class=\"frac\"><span>1<\/span><span>12<\/span><\/span>", "<span class=\"frac\"><span>1<\/span><span>6<\/span><\/span>"], "a": [1], "e": "全部で 36 通り。和が 5 になるのは (1,4)(2,3)(3,2)(4,1) の 4 通り。<span class=\"frac\"><span>4<\/span><span>36<\/span><\/span> = <span class=\"frac\"><span>1<\/span><span>9<\/span><\/span>。"}, {"id": "m5-1-2", "q": "大小2つのさいころを同時に投げるとき、出る目の数の積が奇数になる確率を求めなさい。", "c": ["<span class=\"frac\"><span>1<\/span><span>4<\/span><\/span>", "<span class=\"frac\"><span>1<\/span><span>3<\/span><\/span>", "<span class=\"frac\"><span>3<\/span><span>4<\/span><\/span>", "<span class=\"frac\"><span>1<\/span><span>2<\/span><\/span>"], "a": [0], "e": "積が奇数になるのは、2つとも奇数のとき。3 × 3 = 9 通りなので <span class=\"frac\"><span>9<\/span><span>36<\/span><\/span> = <span class=\"frac\"><span>1<\/span><span>4<\/span><\/span>。"}, {"id": "m5-1-3", "q": "赤玉2個と白玉3個が入った袋から、同時に2個の玉を取り出すとき、少なくとも1個は赤玉である確率を求めなさい。", "c": ["<span class=\"frac\"><span>7<\/span><span>10<\/span><\/span>", "<span class=\"frac\"><span>3<\/span><span>10<\/span><\/span>", "<span class=\"frac\"><span>2<\/span><span>5<\/span><\/span>", "<span class=\"frac\"><span>3<\/span><span>5<\/span><\/span>"], "a": [0], "e": "取り出し方は全部で 10 通り。2個とも白玉になるのは 3 通りなので、少なくとも1個赤玉は 10 − 3 = 7 通り。<span class=\"frac\"><span>7<\/span><span>10<\/span><\/span>。"}, {"id": "m5-1-4", "q": "3枚の硬貨を同時に投げるとき、2枚以上が表になる確率を求めなさい。", "c": ["<span class=\"frac\"><span>1<\/span><span>4<\/span><\/span>", "<span class=\"frac\"><span>1<\/span><span>2<\/span><\/span>", "<span class=\"frac\"><span>3<\/span><span>8<\/span><\/span>", "<span class=\"frac\"><span>5<\/span><span>8<\/span><\/span>"], "a": [1], "e": "全部で 2<sup>3<\/sup> = 8 通り。表が2枚は 3 通り、3枚は 1 通りで、計 4 通り。<span class=\"frac\"><span>4<\/span><span>8<\/span><\/span> = <span class=\"frac\"><span>1<\/span><span>2<\/span><\/span>。"}]}, {"id": "m5-2", "title": "データの活用", "lead": "", "qs": [{"id": "m5-2-1", "q": "次のデータは、10人の生徒の小テストの得点である。<br>3, 5, 6, 6, 7, 7, 7, 8, 9, 10(点)<br>このデータについて正しいものを選びなさい。", "c": ["範囲は 10 点である。", "最頻値と中央値は等しい。", "平均値は 7 点である。", "平均値は中央値より大きい。"], "a": [1], "e": "最頻値は 7 点、中央値は5番目と6番目の平均で 7 点なので等しい。平均値は 68 ÷ 10 = 6.8 点で中央値より小さい。範囲は 10 − 3 = 7 点。"}, {"id": "m5-2-2", "q": "次のデータの四分位範囲を求めなさい。<br>2, 4, 5, 7, 8, 10, 11, 13, 15", "c": ["8", "13", "7.5", "6"], "a": [2], "e": "中央値は 8。前半 2, 4, 5, 7 の中央値が第1四分位数で 4.5、後半 10, 11, 13, 15 の中央値が第3四分位数で 12。12 − 4.5 = 7.5。"}, {"id": "m5-2-3", "q": "袋の中に白い碁石がたくさん入っている。そこに黒い碁石 50 個を入れてよく混ぜ、無作為に 40 個取り出したところ、黒い碁石が 4 個ふくまれていた。袋の中の白い碁石はおよそ何個と考えられるか。", "c": ["およそ 400 個", "およそ 500 個", "およそ 450 個", "およそ 200 個"], "a": [2], "e": "標本で黒い碁石の割合は 4 ÷ 40 = ⅒。袋全体の碁石はおよそ 50 ÷ ⅒ = 500 個なので、白はおよそ 500 − 50 = 450 個。"}]}]}]}, {"id": "kokugo", "name": "国語", "color": "#b4233c", "units": [{"id": "k1", "name": "漢字・語句・文法", "desc": "漢字の読み書き、熟語・慣用句、品詞や敬語などの知識問題。", "sets": [{"id": "k1-1", "title": "漢字と語句", "lead": "", "qs": [{"id": "k1-1-1", "q": "次の文の傍線部の読み方として正しいものを選びなさい。<br>波の音が<u>穏やか<\/u>に聞こえる。", "c": ["ゆるやか", "すこやか", "おだやか", "なごやか"], "a": [2], "e": "「穏」は「おだ(やか)」と読む。音読みは「オン」(平穏・穏便)。"}, {"id": "k1-1-2", "q": "次の文の傍線部のカタカナを漢字に直したものとして正しいものを選びなさい。<br>クラス全員の意見を<u>シュウヤク<\/u>する。", "c": ["修約", "終約", "収約", "集約"], "a": [3], "e": "「集約」は、多くのものを集めて一つにまとめること。"}, {"id": "k1-1-3", "q": "「一朝一夕」の意味として最も適当なものを選びなさい。", "c": ["毎日欠かさず続けること", "ごく短い期間", "朝から晩まで一日中", "一度に二つの利益を得ること"], "a": [1], "e": "「一朝一夕にはできない」のように、多く打ち消しの形で使う。「一度に二つの利益」は「一石二鳥」。"}, {"id": "k1-1-4", "q": "「さじを投げる」の意味として最も適当なものを選びなさい。", "c": ["力いっぱい努力する", "見込みがないとあきらめる", "わずかな差で勝つ", "相手に責任を押しつける"], "a": [1], "e": "医者が薬を調合するさじを投げ出す、つまり治療をあきらめることから。"}, {"id": "k1-1-5", "q": "次の文はいくつの文節に分けられるか。<br>私は図書館で本を借りた。", "c": ["三つ", "四つ", "五つ", "六つ"], "a": [1], "e": "「私は/図書館で/本を/借りた。」の四つ。「ネ」を入れて自然に区切れるところが文節の切れ目。"}, {"id": "k1-1-6", "q": "次の文の傍線部の品詞を選びなさい。<br>図書館の中はとても<u>静かな<\/u>場所だ。", "c": ["連体詞", "形容動詞", "副詞", "形容詞"], "a": [1], "e": "「静かだ」と言い切りの形が「だ」で終わり、活用するので形容動詞。「静かな」はその連体形。"}, {"id": "k1-1-7", "q": "次の文の傍線部「ない」と同じ働きのものを選びなさい。<br>彼は何も<u>言わない<\/u>。", "c": ["この部屋は少しも寒く<u>ない<\/u>。", "今日は時間が<u>ない<\/u>。", "休日なのに誰も<u>来ない<\/u>。", "子どものあどけ<u>ない<\/u>笑顔。"], "a": [2], "e": "「言わない」の「ない」は動詞について打ち消しを表す助動詞(「ぬ」に言いかえられる)。「来ない」も同じ。「時間がない」は形容詞、「寒くない」は補助形容詞、「あどけない」は形容詞の一部。"}, {"id": "k1-1-8", "q": "敬語の使い方が正しいものを選びなさい。", "c": ["お客様が受付で申された。", "先生がお茶を召し上がる。", "校長先生がそうおっしゃられた。", "先生が私の家に参る。"], "a": [1], "e": "「召し上がる」は「食べる・飲む」の尊敬語で正しい。「参る」「申す」は謙譲語なので先生・お客様の動作には使わない。「おっしゃられた」は尊敬語の重ねすぎ(二重敬語)。"}, {"id": "k1-1-9", "q": "「山に登る」という意味になるように、漢文「登山」に返り点を付けたものを選びなさい。", "c": ["登<sub>レ<\/sub>山", "登山<sub>レ<\/sub>", "登<sub>一<\/sub>山<sub>二<\/sub>", "返り点は不要"], "a": [0], "e": "「山」を先に読み、一字上の「登」に返るので、「登」の左下にレ点を付ける。"}]}]}, {"id": "k2", "name": "論説文", "desc": "接続語・理由・段落の役割・筆者の主張を問う。指示語や具体例の前後に注目する。", "sets": [{"id": "k2-1", "title": "答えを見つけることと考えること", "lead": "<p>① 私たちは今、知りたいことがあれば、手の中の小さな画面で数秒のうちに答えを見つけることができる。かつては図書館に通い、何冊もの本をめくってようやくたどり着いた知識が、指先ひとつで手に入る。これは確かに大きな進歩である。<\/p><p>② [ A ]、答えがすぐに見つかることは、必ずしも「わかった」ことを意味しない。検索で得た答えは、他人がすでに考え終えた結果である。結果だけを受け取った私たちは、その答えがどのような問いから生まれ、どのような道筋をたどって導かれたのかを知らない。そのため、少し条件のちがう問題に出会うと、<u>たちまち手も足も出なくなってしまう<\/u>。<\/p><p>③ たとえば、地図アプリの案内に従って歩けば、初めての町でも迷わずに目的地に着ける。しかし、帰り道をアプリなしでたどれと言われたら、多くの人は困ってしまうだろう。画面の矢印だけを見ていた私たちの頭の中には、町の姿が残っていないのである。一方、紙の地図を広げ、何度も道をまちがえながら歩いた人は、時間こそかかるが、町の広がりや道のつながりを体で覚えている。<\/p><p>④ ここで大切なのは、迷った時間が決して無駄ではなかったということだ。まちがえた角で立ち止まり、「なぜちがったのか」と考えるとき、人は自分の中に小さな地図を描き直している。知識が本当に自分のものになるのは、こうした<u>回り道<\/u>の中なのである。<\/p><p>⑤ もちろん、すべてを自分の足で調べ直す必要はない。限られた時間の中で、便利な道具を使うのは賢いことだ。問題は、道具に頼ることそのものではなく、答えを手にした瞬間に考えることをやめてしまう点にある。答えを見つけたら、次に「なぜそうなるのか」「ほかの場合はどうか」と自分に問いかけてみる。そのひと手間が、借り物の知識を自分の知恵へと変えていく。<\/p><p>⑥ 便利さは、私たちから考える時間を奪うこともあれば、考えるための時間を生み出してくれることもある。どちらになるかは、道具を使う私たち自身にかかっているのである。<\/p>", "qs": [{"id": "k2-1-1", "q": "[ A ] にあてはまる語として最も適当なものを選びなさい。", "c": ["しかし", "つまり", "だから", "たとえば"], "a": [0], "e": "①で「大きな進歩である」と述べたあと、②で「必ずしも『わかった』ことを意味しない」と反対の方向の内容が続くので、逆接の「しかし」。"}, {"id": "k2-1-2", "q": "<u>たちまち手も足も出なくなってしまう<\/u> とあるが、その理由として最も適当なものを選びなさい。", "c": ["検索で得た答えには、まちがいが多くふくまれているから。", "答えが導かれた道筋を知らないので、条件が変わると自分で考えられないから。", "他人が考えた答えを使うことは許されていないから。", "答えを見つけるまでに時間がかかりすぎるから。"], "a": [1], "e": "直前の「結果だけを受け取った私たちは、……道筋をたどって導かれたのかを知らない。そのため」に理由が書かれている。"}, {"id": "k2-1-3", "q": "③段落の働きとして最も適当なものを選びなさい。", "c": ["文章全体の結論をまとめている。", "②段落と反対の意見を紹介し、それに反論している。", "②段落で述べたことを、身近な例を使って具体的に説明している。", "それまでとは別の新しい話題を示している。"], "a": [2], "e": "「たとえば」で始まり、地図アプリと紙の地図の例で、②の「結果だけを受け取ると応用がきかない」ことを具体的に示している。"}, {"id": "k2-1-4", "q": "<u>回り道<\/u> とはどのようなことか。最も適当なものを選びなさい。", "c": ["便利な道具を使わず、すべてを人に聞いて調べること。", "目的地まで遠い道を選んで、わざと時間をかけて歩くこと。", "迷ったりまちがえたりしながら、なぜかを自分で考えて確かめていくこと。", "一度覚えた知識を何度もくり返し書き写すこと。"], "a": [2], "e": "④段落の「まちがえた角で立ち止まり、『なぜちがったのか』と考えるとき、人は自分の中に小さな地図を描き直している」を指している。"}, {"id": "k2-1-5", "q": "この文章で筆者が述べていることとして最も適当なものを選びなさい。", "c": ["便利な道具はできるだけ使わず、すべて自分の足で調べ直すべきである。", "検索で答えを見つけることは、これからの時代には役に立たない。", "便利な道具を使うこと自体は悪くないが、答えを得たあとも問い続けることで知識が自分のものになる。", "紙の地図を使えば、地図アプリよりも早く目的地に着くことができる。"], "a": [2], "e": "⑤段落「問題は、道具に頼ることそのものではなく、答えを手にした瞬間に考えることをやめてしまう点にある」が筆者の主張の中心。"}]}]}, {"id": "k3", "name": "小説", "desc": "登場人物の気持ちの変化を、行動・会話・情景描写から読み取る。", "sets": [{"id": "k3-1", "title": "合唱コンクールの前に", "lead": "<p> 音楽室の窓から、夕方の光が斜めに差しこんでいた。ピアノの前に座った遥は、鍵盤に指を置いたまま動けずにいた。合唱コンクールまであと三日。伴奏を引き受けたのは自分なのに、昨日の通し練習で二度も同じところをまちがえ、クラスの歌を止めてしまったのだ。<\/p><p>「やっぱり、私じゃないほうがよかったのかな。」<\/p><p> つぶやいた声が、がらんとした音楽室に吸いこまれていく。そのとき、後ろの扉が開いた。入ってきたのは、指揮者の陽太だった。<\/p><p>「まだ残ってたんだ。」<\/p><p> 陽太はそう言うと、遥の横に立って楽譜をのぞきこんだ。遥は思わず<u>楽譜を手で隠しそうになった<\/u>。まちがえた箇所には、赤い丸がいくつも書きこまれている。<\/p><p>「ここ、昨日止まったところだよね。」<br>「……うん。ごめん。みんなに迷惑かけて。」<\/p><p> 遥がうつむくと、陽太は少し笑って首を横に振った。<\/p><p>「実はさ、あそこ、ぼくも毎回振り方を迷ってたんだ。テンポが変わるところだから、ぼくの合図が分かりにくかったんだと思う。だから、<u>一緒に合わせてみない?<\/u>」<\/p><p> 遥は顔を上げた。陽太の楽譜にも、同じ場所に鉛筆で何度も書き直した跡があった。<u>自分だけが失敗を抱えているのだと思いこんでいた<\/u>ことに、遥はそのとき初めて気がついた。<\/p><p> 陽太が腕を上げる。遥は深く息を吸い、彼の手の動きに合わせて鍵盤を押した。一度目は、やはり少しずれた。二度目は、さっきよりも近づいた。三度目、二人の呼吸がぴたりとそろった瞬間、遥の指は迷わずに次の和音へと進んでいた。<\/p><p>「今の、すごくよかった。」<\/p><p> 陽太の言葉に、遥は小さくうなずいた。窓の外では、いつの間にか一番星が光っていた。遥は楽譜の赤い丸の横に、鉛筆で小さく<u>「陽太の合図」と書きこんだ<\/u>。<\/p>", "qs": [{"id": "k3-1-1", "q": "<u>楽譜を手で隠しそうになった<\/u> ときの遥の気持ちとして最も適当なものを選びなさい。", "c": ["陽太に楽譜を取られてしまうのではないかと警戒する気持ち。", "上手になった自分の演奏を早く聞かせたい気持ち。", "まちがえた跡がたくさん残る楽譜を見られるのが、恥ずかしく気まずい気持ち。", "練習のじゃまをされたことに腹を立てる気持ち。"], "a": [2], "e": "直後に「まちがえた箇所には、赤い丸がいくつも書きこまれている」とある。失敗を気にしている遥は、それを見られたくなかった。"}, {"id": "k3-1-2", "q": "陽太が <u>一緒に合わせてみない?<\/u> と言ったのはなぜか。最も適当なものを選びなさい。", "c": ["遥の代わりに自分が伴奏をしようと考えたから。", "遥がまちがえないかどうかを、自分の目で確かめたかったから。", "早く練習を終わらせて家に帰りたかったから。", "失敗を遥ひとりの責任にせず、自分の課題でもあると伝えて、二人で解決しようと思ったから。"], "a": [3], "e": "陽太は「ぼくの合図が分かりにくかったんだと思う」と、自分にも原因があると話したうえで、合わせる練習を提案している。"}, {"id": "k3-1-3", "q": "<u>自分だけが失敗を抱えているのだと思いこんでいた<\/u> とあるが、遥が気づいたこととして最も適当なものを選びなさい。", "c": ["クラスのみんなが遥の伴奏に満足していたこと。", "陽太が遥よりもピアノが上手だったこと。", "楽譜そのものにまちがいがあったこと。", "陽太も同じ箇所で悩み、何度も工夫を重ねていたこと。"], "a": [3], "e": "直前の「陽太の楽譜にも、同じ場所に鉛筆で何度も書き直した跡があった」から気づいている。"}, {"id": "k3-1-4", "q": "「一度目は、やはり少しずれた。二度目は、……三度目、……」という表現の効果として最も適当なものを選びなさい。", "c": ["陽太の指揮が下手であることを、読者に印象づけている。", "くり返し合わせる中で、二人の息が少しずつそろっていく様子を段階的に表している。", "時間がたつのが速いことを、数字を使って表している。", "何度練習してもうまくいかない、遥の焦りを強調している。"], "a": [1], "e": "一度目「ずれた」→二度目「近づいた」→三度目「ぴたりとそろった」と、変化が順を追って描かれている。"}, {"id": "k3-1-5", "q": "<u>「陽太の合図」と書きこんだ<\/u> ときの遥の気持ちとして最も適当なものを選びなさい。", "c": ["失敗した箇所を陽太のせいにして、安心している。", "不安がやわらぎ、陽太と力を合わせれば本番も弾けると前向きになっている。", "陽太に言われたことを忘れないよう、仕方なくメモしている。", "まだ自信がなく、本番では伴奏を陽太に代わってもらおうと考えている。"], "a": [1], "e": "赤い丸(失敗のしるし)の横に、うまくいくための手がかりを書きこんでいる。一番星の情景も、明るい気持ちの変化を表している。"}]}]}, {"id": "k4", "name": "古文", "desc": "歴史的仮名遣い、語句の意味、主語、内容理解。会話の「 」と、誰の言葉かをおさえる。", "sets": [{"id": "k4-1", "title": "高名の木登り(『徒然草』より)", "lead": "<p> 高名の木登りといひし男、人をおきてて、高き木に登せて梢を切らせしに、いと危ふく見えしほどは言ふこともなくて、降るる時に、軒長ばかりになりて、「<u>あやまちすな<\/u>。心して降りよ。」と言葉をかけ侍りしを、「かばかりになりては、飛び降るるとも降りなん。如何にかく言ふぞ。」と申し侍りしかば、「その事に候ふ。目くるめき、枝危ふきほどは、己れが恐れ侍れば申さず。あやまちは、<u>やすき所<\/u>に成りて、必ず仕る事に候ふ。」と言ふ。<\/p><p> あやしき下臈なれども、聖人の戒めにかなへり。鞠も、難き所を蹴出して後、やすく思へば、必ず落つと侍るやらん。<\/p><p class='small muted'>(注)高名の…名高い。　おきてて…指図して。　梢…木の枝の先。　軒長ばかり…軒の高さくらい。　侍り…~ます(丁寧)。　かばかり…これくらい。　目くるめき…目がくらみ。　下臈…身分の低い者。　鞠…蹴鞠(けまり)。<\/p>", "qs": [{"id": "k4-1-1", "q": "「言ひし」を現代仮名遣いに直したものとして正しいものを選びなさい。", "c": ["いいし", "いひし", "いわし", "ゆいし"], "a": [0], "e": "語頭以外の「は・ひ・ふ・へ・ほ」は「わ・い・う・え・お」と読む。「いひし」→「いいし」。"}, {"id": "k4-1-2", "q": "<u>あやまちすな<\/u> の意味として最も適当なものを選びなさい。", "c": ["失敗するな、気をつけろ", "急いで降りなさい", "木を切るのをやめなさい", "あやまりなさい"], "a": [0], "e": "「あやまち」は失敗・けが、「~な」は禁止を表す。「あやまちすな」で「失敗するな」。"}, {"id": "k4-1-3", "q": "木登りの名人が、危なそうに見える高い所では何も言わず、軒の高さくらいまで降りてから声をかけたのはなぜか。最も適当なものを選びなさい。", "c": ["低い所まで降りてくれば、自分も手伝えるから。", "高い所では声が届かず、聞こえないから。", "高い所で声をかけると、木が倒れてしまうから。", "危ない所では本人が自分で用心するが、易しい所になると油断して失敗するものだから。"], "a": [3], "e": "名人は「目くるめき、枝危ふきほどは、己れが恐れ侍れば申さず。あやまちは、やすき所に成りて、必ず仕る事に候ふ」と理由を答えている。"}, {"id": "k4-1-4", "q": "<u>やすき所<\/u> とはどのような所か。最も適当なものを選びなさい。", "c": ["値段の安い所", "休むことのできる所", "人がたくさんいる所", "もう安全だと思える、易しい所"], "a": [3], "e": "「やすし」は「容易だ・たやすい」の意味。ここでは地面に近く、もう大丈夫だと思える所を指す。"}, {"id": "k4-1-5", "q": "この文章で作者が述べていることとして最も適当なものを選びなさい。", "c": ["簡単だと思って気をゆるめたときこそ失敗しやすいので、最後まで油断してはならない。", "木登りは危険なので、名人以外はしてはならない。", "蹴鞠は難しい技を練習するほど上手になる。", "身分の低い者の言うことは、信用しないほうがよい。"], "a": [0], "e": "作者(兼好法師)は名人の言葉を「聖人の戒めにかなへり」とほめ、蹴鞠の例も挙げて、易しいと思ったときの油断をいましめている。"}]}]}]}, {"id": "rika", "name": "理科", "color": "#1d7a46", "units": [{"id": "r1", "name": "物理(電流・力・光と音・運動)", "desc": "公式(オームの法則、電力、圧力、仕事)と、単位の換算をおさえる。", "sets": [{"id": "r1-1", "title": "電流と電圧", "lead": "", "qs": [{"id": "r1-1-1", "q": "20Ω の抵抗器に 6V の電圧を加えたとき、流れる電流は何 A か。", "c": ["0.3A", "3.3A", "0.03A", "120A"], "a": [0], "e": "オームの法則 電流 = 電圧 ÷ 抵抗 より、6 ÷ 20 = 0.3A。"}, {"id": "r1-1-2", "q": "10Ω と 20Ω の抵抗器を直列につなぎ、全体に 6V の電圧を加えた。20Ω の抵抗器に加わる電圧は何 V か。", "c": ["2V", "6V", "3V", "4V"], "a": [3], "e": "直列なので全体の抵抗は 30Ω、電流は 6 ÷ 30 = 0.2A。20Ω の抵抗器の電圧は 0.2 × 20 = 4V。"}, {"id": "r1-1-3", "q": "10Ω と 15Ω の抵抗器を並列につないだとき、全体の抵抗は何 Ω か。", "c": ["25Ω", "12.5Ω", "6Ω", "5Ω"], "a": [2], "e": "並列では <span class=\"frac\"><span>1<\/span><span>R<\/span><\/span> = <span class=\"frac\"><span>1<\/span><span>10<\/span><\/span> + <span class=\"frac\"><span>1<\/span><span>15<\/span><\/span> = <span class=\"frac\"><span>5<\/span><span>30<\/span><\/span> = <span class=\"frac\"><span>1<\/span><span>6<\/span><\/span>。R = 6Ω。並列にすると全体の抵抗はどちらの抵抗よりも小さくなる。"}, {"id": "r1-1-4", "q": "「100V − 1000W」と表示されたドライヤーを 100V の電源で 5 分間使ったときの電力量は何 J か。", "c": ["5000J", "200J", "300000J", "500000J"], "a": [2], "e": "電力量(J)= 電力(W)× 時間(s)。5 分 = 300 秒なので 1000 × 300 = 300000J(300kJ)。"}]}, {"id": "r1-2", "title": "力・光・音・仕事", "lead": "", "qs": [{"id": "r1-2-1", "q": "質量 2kg の直方体の物体を、面積が 10cm × 20cm の面を下にして水平な床に置いた。床が受ける圧力は何 Pa か。ただし、100g の物体にはたらく重力の大きさを 1N とする。", "c": ["100Pa", "1000Pa", "10000Pa", "10Pa"], "a": [1], "e": "重力は 20N。面積は 200cm<sup>2<\/sup> = 0.02m<sup>2<\/sup>。圧力 = 20 ÷ 0.02 = 1000Pa。cm<sup>2<\/sup> を m<sup>2<\/sup> に直すのを忘れないこと。"}, {"id": "r1-2-2", "q": "光が空気中から水中へ斜めに進むときのようすとして正しいものを選びなさい。", "c": ["屈折角は入射角より大きくなる。", "光は水面ですべて反射する。", "屈折角と入射角は等しい。", "屈折角は入射角より小さくなる。"], "a": [3], "e": "空気→水(ガラス)では、光は境界面から遠ざかるように(法線に近づくように)曲がるので、屈折角 < 入射角。逆に水→空気では屈折角 > 入射角。"}, {"id": "r1-2-3", "q": "雷の光が見えてから 3 秒後に音が聞こえた。音の速さを 340m/s とすると、雷が発生した場所までの距離はおよそ何 m か。", "c": ["2040m", "343m", "113m", "1020m"], "a": [3], "e": "光はほぼ一瞬で届くので、音が伝わる時間だけを考える。340 × 3 = 1020m。"}, {"id": "r1-2-4", "q": "凸レンズの焦点距離の 2 倍の位置に物体を置いたとき、スクリーンにできる像として正しいものを選びなさい。", "c": ["像はできない", "物体より大きい、上下左右が逆の実像", "物体より小さい、向きが同じ虚像", "物体と同じ大きさの、上下左右が逆の実像"], "a": [3], "e": "焦点距離の2倍の位置に置くと、反対側の焦点距離の2倍の位置に、同じ大きさの倒立の実像ができる。焦点の内側に置くと像はスクリーンにできず、虚像が見える。"}, {"id": "r1-2-5", "q": "重さ 30N の物体を、動滑車を1つ使って 2m 引き上げた。ひもを引く力と、ひもを引く距離の組み合わせとして正しいものを選びなさい。ただし、滑車とひもの重さや摩擦は考えないものとする。", "c": ["15N、4m", "30N、2m", "15N、2m", "60N、1m"], "a": [0], "e": "動滑車を使うと、力は半分、引く距離は2倍になる。仕事は 15 × 4 = 60J で、直接持ち上げたときの 30 × 2 = 60J と等しい(仕事の原理)。"}, {"id": "r1-2-6", "q": "なめらかな斜面を台車が下るとき、台車の速さはどのように変化するか。", "c": ["一定の割合で小さくなる。", "はじめは大きくなるが、すぐに止まる。", "変わらない。", "一定の割合で大きくなる。"], "a": [3], "e": "斜面に平行な重力の分力が運動の向きに一定の大きさではたらき続けるので、速さは一定の割合で増える。"}]}]}, {"id": "r2", "name": "化学(物質・化学変化・イオン)", "desc": "質量の比例計算、濃度、溶解度、電気分解、中和。化学反応式もおさえる。", "sets": [{"id": "r2-1", "title": "化学変化と質量", "lead": "", "qs": [{"id": "r2-1-1", "q": "銅の粉末を十分に加熱すると、銅と結びついた酸素の質量の比は 4 : 1 になる。銅 2.0g を完全に酸化させたときにできる酸化銅は何 g か。", "c": ["0.5g", "2.4g", "8.0g", "2.5g"], "a": [3], "e": "結びつく酸素は 2.0 × ¼ = 0.5g。酸化銅は 2.0 + 0.5 = 2.5g。"}, {"id": "r2-1-2", "q": "マグネシウムと結びつく酸素の質量の比は 3 : 2 である。マグネシウム 1.2g を完全に酸化させたときにできる酸化マグネシウムは何 g か。", "c": ["2.0g", "1.8g", "3.0g", "0.8g"], "a": [0], "e": "結びつく酸素は 1.2 × ⅔ = 0.8g。酸化マグネシウムは 1.2 + 0.8 = 2.0g。"}, {"id": "r2-1-3", "q": "炭酸水素ナトリウムを加熱したときにできる物質の組み合わせとして正しいものを選びなさい。", "c": ["炭酸ナトリウム、水、二酸化炭素", "酸化ナトリウム、水素、酸素", "炭酸ナトリウム、水素、酸素", "塩化ナトリウム、水、二酸化炭素"], "a": [0], "e": "2NaHCO<sub>3<\/sub> → Na<sub>2<\/sub>CO<sub>3<\/sub> + H<sub>2<\/sub>O + CO<sub>2<\/sub>。水は塩化コバルト紙(青→赤)、二酸化炭素は石灰水(白くにごる)で確かめる。"}, {"id": "r2-1-4", "q": "試験管で炭酸水素ナトリウムを加熱するとき、試験管の口を少し下げておく理由として正しいものを選びなさい。", "c": ["石灰水が逆流するのを防ぐため。", "炭酸水素ナトリウムを早く反応させるため。", "発生した気体を集めやすくするため。", "発生した水が加熱部分に流れて、試験管が割れるのを防ぐため。"], "a": [3], "e": "生じた水が熱い部分に流れこむと、急に冷やされて試験管が割れるおそれがある。石灰水の逆流を防ぐには、火を消す前にガラス管を石灰水から抜く。"}]}, {"id": "r2-2", "title": "水溶液・イオン", "lead": "", "qs": [{"id": "r2-2-1", "q": "水 80g に食塩 20g をとかした食塩水の質量パーセント濃度は何 % か。", "c": ["80%", "25%", "20%", "16%"], "a": [2], "e": "質量パーセント濃度 = 溶質 ÷ 溶液全体 × 100。20 ÷ (80 + 20) × 100 = 20%。水の質量 80g でわらないこと。"}, {"id": "r2-2-2", "q": "硝酸カリウムを高い温度の水にとかしたあと、水溶液を冷やすと結晶が出てきた。このように物質をいったんとかし、再び結晶として取り出す方法を何というか。", "c": ["蒸留", "中和", "ろ過", "再結晶"], "a": [3], "e": "温度による溶解度の差を利用して結晶を取り出す方法を再結晶という。硝酸カリウムは温度によって溶解度が大きく変わるので、冷やす方法が向いている。"}, {"id": "r2-2-3", "q": "塩酸に水酸化ナトリウム水溶液を少しずつ加えていき、BTB溶液が緑色になったとき、水溶液中にできている塩は何か。", "c": ["炭酸ナトリウム", "水酸化ナトリウム", "塩化ナトリウム", "塩化水素"], "a": [2], "e": "HCl + NaOH → NaCl + H<sub>2<\/sub>O。酸の陰イオン(Cl<sup>−<\/sup>)とアルカリの陽イオン(Na<sup>+<\/sup>)が結びついた塩化ナトリウムが塩。BTB溶液は中性で緑色。"}, {"id": "r2-2-4", "q": "塩化銅水溶液に電流を流したとき、陰極と陽極に生じるものの組み合わせとして正しいものを選びなさい。", "c": ["陰極:水素　陽極:酸素", "陰極:塩素　陽極:銅", "陰極:銅　陽極:酸素", "陰極:銅　陽極:塩素"], "a": [3], "e": "CuCl<sub>2<\/sub> → Cu + Cl<sub>2<\/sub>。陽イオンの銅イオン Cu<sup>2+<\/sup> は陰極に引かれて銅になり、陰イオンの塩化物イオン Cl<sup>−<\/sup> は陽極で塩素になる。"}, {"id": "r2-2-5", "q": "亜鉛板と銅板をうすい塩酸に入れて導線でつなぎ、電池をつくった。このときの − 極と、− 極で起こる変化の組み合わせとして正しいものを選びなさい。", "c": ["− 極は亜鉛板で、亜鉛が電子を失って亜鉛イオンになる。", "− 極は銅板で、銅が電子を失って銅イオンになる。", "− 極は銅板で、亜鉛イオンが電子を受け取って亜鉛になる。", "− 極は亜鉛板で、水素イオンが電子を受け取って水素になる。"], "a": [0], "e": "イオンになりやすい亜鉛が電子を失い(Zn → Zn<sup>2+<\/sup> + 2e<sup>−<\/sup>)、電子は導線を通って銅板へ流れる。銅板(+極)では水素イオンが電子を受け取って水素が発生する。"}, {"id": "r2-2-6", "q": "二酸化マンガンにオキシドール(うすい過酸化水素水)を加えると発生する気体の性質として正しいものを選びなさい。", "c": ["ものを燃やすはたらきがある。", "石灰水を白くにごらせる。", "火をつけると音を立てて燃える。", "水にとけやすく、刺激臭がある。"], "a": [0], "e": "発生するのは酸素。火のついた線香を入れると激しく燃える。石灰水は二酸化炭素、音を立てて燃えるのは水素、刺激臭はアンモニアなど。"}]}]}, {"id": "r3", "name": "生物(植物・ヒトの体・遺伝)", "desc": "実験の対照(比べる条件)を見ぬく。消化・呼吸・血液の流れ、遺伝の比をおさえる。", "sets": [{"id": "r3-1", "title": "植物のはたらき", "lead": "<p>葉の数と大きさ、茎の太さがほぼ同じ植物の枝を3本用意し、それぞれ次のようにして水の入った試験管にさした。水面に油をたらし、一定時間後に水の減少量を調べた。<\/p><table><tr><th><\/th><th>処理<\/th><th>水の減少量<\/th><\/tr><tr><td>A<\/td><td>何もしない<\/td><td>10.0mL<\/td><\/tr><tr><td>B<\/td><td>葉の表側にワセリンをぬる<\/td><td>8.0mL<\/td><\/tr><tr><td>C<\/td><td>葉の裏側にワセリンをぬる<\/td><td>3.5mL<\/td><\/tr><\/table><p class='small muted'>ワセリンをぬった部分からは蒸散が起こらないものとする。<\/p>", "qs": [{"id": "r3-1-1", "q": "水面に油をたらした理由として正しいものを選びなさい。", "c": ["葉の気孔を閉じるため。", "植物に養分をあたえるため。", "水面から水が蒸発するのを防ぐため。", "水の温度を一定にするため。"], "a": [2], "e": "水面からの蒸発があると、蒸散による減少量だけを調べられないため。"}, {"id": "r3-1-2", "q": "葉の裏側からの蒸散量は何 mL か。", "c": ["6.5mL", "8.0mL", "2.0mL", "1.5mL"], "a": [0], "e": "葉の表を x、裏を y、茎を z とすると、A: x + y + z = 10.0、B: y + z = 8.0、C: x + z = 3.5。A − B より x = 2.0、A − C より y = 6.5。(茎は z = 1.5)"}, {"id": "r3-1-3", "q": "この実験からわかることとして正しいものを選びなさい。", "c": ["気孔は葉の裏側に多い。", "気孔は葉の表側に多い。", "ワセリンは蒸散をさかんにする。", "蒸散は茎だけで行われる。"], "a": [0], "e": "裏側からの蒸散量(6.5mL)が表側(2.0mL)より多いので、気孔は裏側に多いと考えられる。"}]}, {"id": "r3-2", "title": "ヒトの体・遺伝・生物のつながり", "lead": "", "qs": [{"id": "r3-2-1", "q": "デンプンが消化されて最終的にできる物質と、それが小腸の柔毛で吸収されて入る管の組み合わせとして正しいものを選びなさい。", "c": ["ブドウ糖 − リンパ管", "脂肪酸 − 毛細血管", "アミノ酸 − リンパ管", "ブドウ糖 − 毛細血管"], "a": [3], "e": "デンプンはブドウ糖に、タンパク質はアミノ酸になり、柔毛の毛細血管に入る。脂肪は脂肪酸とモノグリセリドに分解され、吸収されたあと再び脂肪になってリンパ管に入る。"}, {"id": "r3-2-2", "q": "試験管にデンプン溶液とうすめただ液を入れ、約40℃の湯に10分間入れた。この液にベネジクト液を加えて加熱したときの変化として正しいものを選びなさい。", "c": ["白くにごる。", "青紫色になる。", "赤褐色の沈殿ができる。", "変化しない。"], "a": [2], "e": "だ液中のアミラーゼがデンプンを分解し、麦芽糖などができる。ベネジクト液はそれらと反応して(加熱すると)赤褐色の沈殿ができる。青紫色はヨウ素液とデンプンの反応。"}, {"id": "r3-2-3", "q": "血液中で酸素を運ぶはたらきをするものはどれか。", "c": ["血しょう", "白血球", "赤血球", "血小板"], "a": [2], "e": "赤血球にふくまれるヘモグロビンが、酸素の多い所で酸素と結びつき、少ない所で酸素をはなす。"}, {"id": "r3-2-4", "q": "エンドウの種子の形で、丸形の純系としわ形の純系をかけ合わせたところ、子はすべて丸形になった。この子どうしをかけ合わせてできた孫の種子が 6000 個のとき、丸形の種子はおよそ何個か。", "c": ["およそ 2000 個", "およそ 6000 個", "およそ 4500 個", "およそ 3000 個"], "a": [2], "e": "丸形の遺伝子を A、しわ形を a とすると、子は Aa。孫は AA : Aa : aa = 1 : 2 : 1 で、丸形 : しわ形 = 3 : 1。6000 × ¾ = 4500 個。"}, {"id": "r3-2-5", "q": "タマネギの根の先端を観察するとき、うすい塩酸に入れてあたためる理由として正しいものを選びなさい。", "c": ["細胞を大きくするため。", "核や染色体を染めるため。", "細胞分裂をさかんにするため。", "細胞を一つ一つ離れやすくするため。"], "a": [3], "e": "塩酸処理で細胞どうしの結合をゆるめ、押しつぶしたときに細胞が重ならないようにする。染色には酢酸オルセイン液などを使う。"}, {"id": "r3-2-6", "q": "熱いものにさわって、思わず手を引っこめた。この反応について正しいものを選びなさい。", "c": ["意識して起こす反応で、命令は脳から出される。", "反射であり、命令は脳から出される。", "意識して起こす反応で、命令はせきずいから出される。", "反射であり、命令はせきずいから出される。"], "a": [3], "e": "反射では、感覚神経→せきずい→運動神経と信号が伝わり、脳を経由しないので反応が速い。危険から体を守るのに役立つ。"}]}]}, {"id": "r4", "name": "地学(地震・天気・天体・大地)", "desc": "地震の計算、湿度、前線と天気の変化、天体の動き、岩石と地層。", "sets": [{"id": "r4-1", "title": "地震と大地", "lead": "", "qs": [{"id": "r4-1-1", "q": "P波の速さが 6km/s、S波の速さが 3km/s のとき、震源からの距離が 60km の地点での初期微動継続時間は何秒か。", "c": ["5秒", "10秒", "20秒", "30秒"], "a": [1], "e": "P波の到着は 60 ÷ 6 = 10 秒後、S波は 60 ÷ 3 = 20 秒後。差の 20 − 10 = 10 秒が初期微動継続時間。震源からの距離に比例する。"}, {"id": "r4-1-2", "q": "地震の「マグニチュード」について正しく説明したものを選びなさい。", "c": ["震源の深さを表す。", "震源からの距離を表す。", "地震そのものの規模(エネルギーの大きさ)を表す。", "ある地点でのゆれの大きさを表し、10段階ある。"], "a": [2], "e": "マグニチュードは地震の規模。ある地点のゆれの大きさは震度で、0〜7(5と6は強・弱あり)の10段階。"}, {"id": "r4-1-3", "q": "マグマが地表付近で急に冷え固まってできた岩石のつくりとその例の組み合わせとして正しいものを選びなさい。", "c": ["斑状組織 − 安山岩", "斑状組織 − 花こう岩", "等粒状組織 − 花こう岩", "等粒状組織 − 安山岩"], "a": [0], "e": "地表付近で急に冷えると、大きな結晶(斑晶)と細かい部分(石基)からなる斑状組織の火山岩(安山岩・玄武岩・流紋岩)になる。地下深くでゆっくり冷えると等粒状組織の深成岩(花こう岩など)。"}, {"id": "r4-1-4", "q": "ある地層からサンゴの化石が見つかった。この地層ができた当時の環境として考えられるものを選びなさい。", "c": ["あたたかくて浅い海", "寒冷な陸地", "冷たくて深い海", "河口付近の湖"], "a": [0], "e": "サンゴのように、その地層ができた環境を推定できる化石を示相化石という。時代を推定できるもの(アンモナイト=中生代など)は示準化石。"}]}, {"id": "r4-2", "title": "天気と天体", "lead": "", "qs": [{"id": "r4-2-1", "q": "気温 20℃ の空気 1m<sup>3<\/sup> に 8.65g の水蒸気がふくまれている。20℃ の飽和水蒸気量を 17.3g/m<sup>3<\/sup> とすると、湿度は何 % か。", "c": ["8.65%", "50%", "17.3%", "200%"], "a": [1], "e": "湿度 = 空気にふくまれる水蒸気量 ÷ その気温の飽和水蒸気量 × 100。8.65 ÷ 17.3 × 100 = 50%。"}, {"id": "r4-2-2", "q": "寒冷前線が通過するときや通過したあとの天気の変化として正しいものを選びなさい。", "c": ["短時間に強い雨が降り、通過後は気温が下がって北寄りの風になる。", "雨は降らず、通過後は南寄りの風になる。", "長時間おだやかな雨が降り、通過後は気温が上がる。", "通過後は気温が上がり、湿度も上がる。"], "a": [0], "e": "寒冷前線では積乱雲が発達し、せまい範囲に短時間の強い雨。通過後は寒気におおわれて気温が下がり、風向は南寄りから北寄りに変わる。"}, {"id": "r4-2-3", "q": "日本の冬に多い「西高東低」の気圧配置のときの特徴として正しいものを選びなさい。", "c": ["梅雨前線が停滞し、長雨が続く。", "北西の季節風がふき、日本海側で雪が多くなる。", "風が弱く、全国的に蒸し暑くなる。", "南東の季節風がふき、太平洋側で雨が多くなる。"], "a": [1], "e": "冬はシベリア高気圧が発達し、北西の季節風が日本海で水蒸気をふくんで、日本海側に雪を降らせる。太平洋側は乾燥した晴れの日が多い。"}, {"id": "r4-2-4", "q": "星の日周運動で、星は1時間に約何度動いて見えるか。", "c": ["約1°", "約360°", "約15°", "約30°"], "a": [2], "e": "地球は24時間で1回(360°)自転するので、360 ÷ 24 = 15°。年周運動では同じ時刻に見える位置が1か月に約30°西へずれる。"}, {"id": "r4-2-5", "q": "日の入り直後、南の空に右半分が光る半月が見えた。この月を何というか。", "c": ["三日月", "上弦の月", "下弦の月", "満月"], "a": [1], "e": "夕方に南の空に見え、右側(西側)が光る半月は上弦の月。下弦の月は明け方に南の空に見え、左側が光る。"}, {"id": "r4-2-6", "q": "明け方、東の空に見える金星を何というか。また、金星が真夜中に見えない理由として正しいものを選びなさい。", "c": ["よいの明星。地球より内側を公転しているから。", "よいの明星。自ら光を出さないから。", "明けの明星。地球より外側を公転しているから。", "明けの明星。地球より内側を公転しているから。"], "a": [3], "e": "明け方東の空に見えるのが明けの明星、夕方西の空に見えるのがよいの明星。金星は地球より内側を公転するので、太陽から大きく離れて見えず、真夜中には見えない。"}]}]}]}, {"id": "shakai", "name": "社会", "color": "#8a5a00", "units": [{"id": "s1", "name": "地理", "desc": "世界と日本の地域の特色。時差、気候、産業、地形図の読み取り。愛知県・中部地方の特色も。", "sets": [{"id": "s1-1", "title": "世界の地理", "lead": "", "qs": [{"id": "s1-1-1", "q": "日本の標準時子午線は東経135度、イギリスのロンドンは経度0度である。日本が1月1日午前10時のとき、ロンドンは何月何日の何時か。", "c": ["1月1日午後7時", "1月1日午後1時", "1月1日午前1時", "12月31日午後7時"], "a": [2], "e": "経度差 135 度 ÷ 15 度 = 9 時間。日本のほうが東にあり時刻が進んでいるので、ロンドンは 9 時間前の 1月1日午前1時。"}, {"id": "s1-1-2", "q": "夏は高温で乾燥し、冬に雨が多い気候で、オリーブやぶどうの栽培がさかんな気候を何というか。", "c": ["温暖湿潤気候", "サバナ気候", "地中海性気候", "西岸海洋性気候"], "a": [2], "e": "地中海沿岸などに見られる。乾燥に強いオリーブ・ぶどう・オレンジなどを夏に、小麦などを冬に栽培する。"}, {"id": "s1-1-3", "q": "ブラジルについて述べた文として正しいものを選びなさい。", "c": ["かつてスペインの植民地だったため、公用語はスペイン語である。", "人口は南アメリカ州で最も少ない。", "かつてポルトガルの植民地だったため、公用語はポルトガル語である。", "国土の大部分が乾燥帯で、アマゾン川は流れていない。"], "a": [2], "e": "南アメリカの多くの国はスペイン語だが、ブラジルはポルトガル語。アマゾン川流域には熱帯雨林が広がる。"}, {"id": "s1-1-4", "q": "特定の農産物や鉱産資源の輸出にたよる経済を何というか。アフリカの多くの国に見られる。", "c": ["グローバル経済", "市場経済", "モノカルチャー経済", "計画経済"], "a": [2], "e": "天候や国際価格の変化で収入が大きく変わり、経済が不安定になりやすい。"}, {"id": "s1-1-5", "q": "EU(ヨーロッパ連合)について述べた文として正しいものを選びなさい。", "c": ["多くの加盟国で共通通貨ユーロが使われている。", "加盟国の間の貿易には、高い関税がかけられている。", "すべての加盟国で同じ言語が使われている。", "加盟国の間を移動するときは、必ずパスポートの確認が必要である。"], "a": [0], "e": "EU では共通通貨ユーロの導入、多くの国の間での国境の自由な通行、加盟国間の関税撤廃などで結びつきを強めている。ただし加盟国の間の経済格差も課題。"}]}, {"id": "s1-2", "title": "日本の地理", "lead": "", "qs": [{"id": "s1-2-1", "q": "愛知県を中心に広がり、製造品出荷額が全国の工業地帯・地域の中で最も多い工業地帯を何というか。", "c": ["京浜工業地帯", "北九州工業地帯(地域)", "中京工業地帯", "阪神工業地帯"], "a": [2], "e": "中京工業地帯は、豊田市などの自動車工業を中心とした機械工業の割合が高いのが特色。"}, {"id": "s1-2-2", "q": "愛知県の渥美半島で、夜間に照明を当てて開花時期を遅らせ、出荷時期を調整してつくられている花は何か。", "c": ["ひまわり", "菊(電照菊)", "桜", "チューリップ"], "a": [1], "e": "菊は日が短くなると花がさく性質があるため、照明で開花を遅らせ、需要の多い時期に出荷する(抑制栽培)。豊川用水の整備で農業がさかんになった。"}, {"id": "s1-2-3", "q": "「日本アルプス」とよばれる3つの山脈の組み合わせとして正しいものを選びなさい。", "c": ["中国山地・四国山地・九州山地", "奥羽山脈・越後山脈・木曽山脈", "飛驒山脈・日高山脈・赤石山脈", "飛驒山脈・木曽山脈・赤石山脈"], "a": [3], "e": "中部地方にある飛驒(北アルプス)・木曽(中央アルプス)・赤石(南アルプス)山脈。3000m 級の山々が連なる。"}, {"id": "s1-2-4", "q": "東北地方の太平洋側で、夏にふく冷たくしめった北東の風を何というか。", "c": ["季節風(北西)", "偏西風", "からっ風", "やませ"], "a": [3], "e": "やませがふくと日照不足や低温になり、稲が十分に育たない冷害が起こることがある。"}, {"id": "s1-2-5", "q": "2万5千分の1の地形図上で 4cm の長さは、実際には何 km か。", "c": ["1km", "4km", "0.1km", "10km"], "a": [0], "e": "4cm × 25000 = 100000cm = 1000m = 1km。"}]}]}, {"id": "s2", "name": "歴史", "desc": "時代の流れと、できごとの順序・人物・政策をおさえる。年代順の並べかえはよく出る。", "sets": [{"id": "s2-1", "title": "古代〜近世", "lead": "", "qs": [{"id": "s2-1-1", "q": "聖徳太子(厩戸皇子)が、役人の心構えを示すために定めたものを選びなさい。", "c": ["大宝律令", "御成敗式目", "武家諸法度", "十七条の憲法"], "a": [3], "e": "十七条の憲法(604年)は飛鳥時代。冠位十二階で能力のある人を役人に取り立てた。大宝律令は701年、御成敗式目は鎌倉時代、武家諸法度は江戸時代。"}, {"id": "s2-1-2", "q": "743年に出された、新しく開墾した土地の私有を認めた法を何というか。", "c": ["地租改正", "墾田永年私財法", "班田収授法", "三世一身法"], "a": [1], "e": "奈良時代、人口増加などで口分田が不足したため、開墾をすすめる目的で出された。これにより貴族や寺社の私有地(のちの荘園)が広がった。"}, {"id": "s2-1-3", "q": "鎌倉時代、1221年に後鳥羽上皇が幕府をたおそうとして兵をあげたが、幕府軍に敗れたできごとを何というか。", "c": ["承久の乱", "保元の乱", "壬申の乱", "応仁の乱"], "a": [0], "e": "承久の乱後、幕府は京都に六波羅探題を置いて朝廷を監視し、西日本にも勢力を広げた。"}, {"id": "s2-1-4", "q": "室町幕府の第3代将軍足利義満が、明と行った貿易で、正式な貿易船と倭寇を区別するために用いた証明書を何というか。", "c": ["朱印状", "御朱印船", "通行手形", "勘合"], "a": [3], "e": "日明貿易(勘合貿易)。朱印状は江戸時代初期の朱印船貿易で使われた。"}, {"id": "s2-1-5", "q": "織田信長が、安土の城下町で商工業を活発にするために行った政策を何というか。", "c": ["参勤交代", "楽市・楽座", "太閤検地", "刀狩"], "a": [1], "e": "市の税を免除し、座の特権を廃止して自由な商売を認めた。信長は現在の愛知県出身で、桶狭間の戦い(1560年)や長篠の戦い(1575年)も愛知県が舞台。"}, {"id": "s2-1-6", "q": "江戸幕府の第8代将軍徳川吉宗が行った改革について正しいものを選びなさい。", "c": ["朱子学以外の学問を教えることを禁止した。", "株仲間を解散させ、物価を下げようとした。", "株仲間の結成をすすめ、商人の力を利用した。", "公事方御定書を定め、目安箱を設けた。"], "a": [3], "e": "吉宗の享保の改革。株仲間の奨励は田沼意次、株仲間の解散は水野忠邦(天保の改革)、朱子学以外の禁止は松平定信(寛政の改革)。"}, {"id": "s2-1-7", "q": "次のできごとを年代の古い順に並べたものを選びなさい。<br>ア 応仁の乱が起こる　イ 壇ノ浦の戦いで平氏がほろびる<br>ウ 関ヶ原の戦いが起こる　エ 大化の改新が始まる", "c": ["イ→エ→ア→ウ", "エ→イ→ア→ウ", "エ→イ→ウ→ア", "エ→ア→イ→ウ"], "a": [1], "e": "大化の改新(645年)→壇ノ浦の戦い(1185年)→応仁の乱(1467年)→関ヶ原の戦い(1600年)。"}]}, {"id": "s2-2", "title": "近代〜現代", "lead": "", "qs": [{"id": "s2-2-1", "q": "明治政府が1873年に行った地租改正の内容として正しいものを選びなさい。", "c": ["地価の3%を、土地の所有者が現金で納める。", "収穫高の3%を、村ごとに米で納める。", "地価の10%を、商人が現金で納める。", "収穫高の半分を、耕作者が米で納める。"], "a": [0], "e": "それまでの米で納める年貢に代わり、地価を基準に現金で納めるようにして、政府の収入を安定させた。のちに税率は2.5%に引き下げられた。"}, {"id": "s2-2-2", "q": "1925年に成立した普通選挙法で選挙権をあたえられたのは、どのような人々か。", "c": ["満20歳以上のすべての男女", "満18歳以上のすべての男女", "満25歳以上のすべての男子", "直接国税15円以上を納める満25歳以上の男子"], "a": [2], "e": "納税額による制限がなくなったが、女性の選挙権は認められなかった。満20歳以上の男女になったのは1945年、満18歳以上は2015年の改正(2016年から実施)。"}, {"id": "s2-2-3", "q": "第二次世界大戦後の日本で行われた農地改革の内容として正しいものを選びなさい。", "c": ["政府がすべての農地を国有にした。", "地主が小作人から高い小作料を取れるようにした。", "農家に米の生産量を減らすよう命じた。", "政府が地主の小作地を買い上げ、小作人に安く売りわたした。"], "a": [3], "e": "農地改革で多くの自作農が生まれ、農村の民主化がすすんだ。"}, {"id": "s2-2-4", "q": "日本が国際連合に加盟できるようになったきっかけとして正しいものを選びなさい。", "c": ["1965年に日韓基本条約を結んだ。", "1972年に日中共同声明を出した。", "1956年の日ソ共同宣言でソ連との国交が回復した。", "1951年にサンフランシスコ平和条約を結んだ。"], "a": [2], "e": "国際連合への加盟に反対していたソ連と国交を回復したことで、1956年に加盟が実現した。"}, {"id": "s2-2-5", "q": "次のできごとを年代の古い順に並べたものを選びなさい。<br>ア 日清戦争が始まる　イ 大日本帝国憲法が発布される<br>ウ 第一次世界大戦が始まる　エ 日露戦争が始まる", "c": ["イ→ア→ウ→エ", "イ→ア→エ→ウ", "イ→エ→ア→ウ", "ア→イ→エ→ウ"], "a": [1], "e": "大日本帝国憲法の発布(1889年)→日清戦争(1894年)→日露戦争(1904年)→第一次世界大戦(1914年)。"}]}]}, {"id": "s3", "name": "公民", "desc": "日本国憲法、政治のしくみ、経済、地方自治。三権分立の図や需要・供給の関係をおさえる。", "sets": [{"id": "s3-1", "title": "憲法と政治", "lead": "", "qs": [{"id": "s3-1-1", "q": "日本国憲法の三つの基本原理の組み合わせとして正しいものを選びなさい。", "c": ["天皇主権・基本的人権の尊重・平和主義", "国民主権・基本的人権の尊重・平和主義", "国民主権・三権分立・議会制民主主義", "国民主権・基本的人権の尊重・地方自治"], "a": [1], "e": "日本国憲法は、国民主権・基本的人権の尊重・平和主義を三つの基本原理としている。"}, {"id": "s3-1-2", "q": "「すべて国民は、健康で文化的な最低限度の生活を営む権利を有する」と定めた権利を何というか。", "c": ["勤労の権利", "教育を受ける権利", "請求権", "生存権"], "a": [3], "e": "憲法第25条の生存権。社会権の一つで、生活保護などの社会保障制度の根拠となっている。"}, {"id": "s3-1-3", "q": "衆議院で内閣不信任案が可決されたとき、内閣はどうしなければならないか。", "c": ["30日以内に参議院を解散する。", "最高裁判所に判断を求める。", "10日以内に衆議院を解散するか、総辞職する。", "ただちに天皇が新しい内閣総理大臣を選ぶ。"], "a": [2], "e": "内閣は国会に対して連帯して責任を負う(議院内閣制)。不信任案可決のときは10日以内に衆議院を解散するか、総辞職しなければならない。"}, {"id": "s3-1-4", "q": "裁判所が国会に対してもつ権限として正しいものを選びなさい。", "c": ["内閣総理大臣を指名する。", "裁判官を弾劾裁判で裁く。", "法律が憲法に違反していないかを審査する。", "衆議院を解散する。"], "a": [2], "e": "違憲立法審査権(法令審査権)。内閣総理大臣の指名と弾劾裁判は国会の権限、衆議院の解散は内閣の権限。"}, {"id": "s3-1-5", "q": "地方自治の直接請求権で、住民が条例の制定・改廃を請求するとき、必要な署名数と請求先の組み合わせとして正しいものを選びなさい。", "c": ["有権者の3分の1以上 − 選挙管理委員会", "有権者の50分の1以上 − 首長", "有権者の3分の1以上 − 首長", "有権者の50分の1以上 − 選挙管理委員会"], "a": [1], "e": "条例の制定・改廃や監査請求は50分の1以上の署名。首長や議員の解職(リコール)、議会の解散は原則3分の1以上で選挙管理委員会へ請求する。"}, {"id": "s3-1-6", "q": "現在の日本で、国政選挙の選挙権が認められるのは何歳以上か。", "c": ["満20歳以上", "満18歳以上", "満30歳以上", "満25歳以上"], "a": [1], "e": "2015年の公職選挙法改正で満20歳以上から満18歳以上に引き下げられ、2016年から実施された。被選挙権は衆議院議員が満25歳以上、参議院議員が満30歳以上。"}]}, {"id": "s3-2", "title": "経済", "lead": "", "qs": [{"id": "s3-2-1", "q": "ある商品について、需要量が供給量を上回っているとき、一般に価格はどうなるか。", "c": ["下がる。", "変わらない。", "0になる。", "上がる。"], "a": [3], "e": "買いたい量が売りたい量より多いと品不足になり、価格は上がる。逆に供給量が需要量を上回ると価格は下がる。需要量と供給量が一致する価格を均衡価格という。"}, {"id": "s3-2-2", "q": "日本銀行の役割として<b>誤っているもの<\/b>を選びなさい。", "c": ["一般の銀行にお金を貸したり、預金を受け入れたりする。", "日本銀行券(紙幣)を発行する。", "個人や企業から預金を集め、家を建てる人にお金を貸す。", "政府のお金を預かり、出し入れを行う。"], "a": [2], "e": "日本銀行は、発券銀行・銀行の銀行・政府の銀行の役割をもつ。個人や企業と直接取り引きすることは原則としてない。"}, {"id": "s3-2-3", "q": "所得税のように、所得が多くなるほど高い税率が適用されるしくみを何というか。", "c": ["地方税", "消費税", "間接税", "累進課税"], "a": [3], "e": "所得の格差を小さくするはたらきがある。消費税は所得に関係なく同じ税率なので、所得の低い人ほど負担の割合が大きくなる(逆進性)。"}, {"id": "s3-2-4", "q": "為替相場が 1ドル = 100円 から 1ドル = 80円 になった。このことについて正しく述べたものを選びなさい。", "c": ["円安になったので、日本から輸出する企業にとっては有利になる。", "円高になったので、海外旅行に行く日本人にとっては不利になる。", "円安になったので、外国から輸入する企業にとっては有利になる。", "円高になったので、日本から輸出する企業にとっては不利になる。"], "a": [3], "e": "1ドルを少ない円で買えるようになったので円の価値が上がった=円高。日本製品はドルで見ると値上がりするので輸出に不利。輸入や海外旅行には有利。"}]}]}]}]};
+const KANA = ["ア","イ","ウ","エ","オ","カ"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===== データ索引 ===== */
+const QS = [], SETS = {}, SUBJ = {};
+DATA.subjects.forEach(s => { SUBJ[s.id] = s; s.units.forEach(u => u.sets.forEach(st => {
+  SETS[st.id] = st; st.subj = s; st.unit = u;
+  st.qs.forEach((q, i) => { q.set = st; q.no = i + 1; QS.push(q); });
+})); });
+const QBYID = Object.fromEntries(QS.map(q => [q.id, q]));
+const subjQs = s => QS.filter(q => q.set.subj === s);
+
+/* ===== 記録 ===== */
+const KEY = "mondai.v1";
+let S = {qs:{}, review:[], days:{}, lastSubj:"eigo"};
+try{ const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v) S = Object.assign(S, v); }catch(e){}
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+function dayRec(k){ k = k || today(); return S.days[k] || {answered:0, correct:0}; }
+function accOf(list){
+  let seen = 0, right = 0, tries = 0;
+  list.forEach(q => { const r = S.qs[q.id]; if (r && r.n){ seen++; tries += r.n; right += r.ok; } });
+  return {seen, pct: tries ? Math.round(right / tries * 100) : null, tries};
+}
+function record(q, ok, inReview){
+  const r = S.qs[q.id] || (S.qs[q.id] = {n:0, ok:0, streak:0});
+  r.n++; if (ok) r.ok++; r.last = ok ? 1 : 0;
+  const d = dayRec(); d.answered++; if (ok) d.correct++; S.days[today()] = d;
+  if (!ok){ r.streak = 0; if (!S.review.includes(q.id)) S.review.push(q.id); }
+  else if (inReview || S.review.includes(q.id)){
+    r.streak = (r.streak || 0) + 1;
+    if (r.streak >= 2) S.review = S.review.filter(x => x !== q.id);
+  }
+  persist();
+}
+
+/* ===== 画面切りかえ ===== */
+let view = "home";
+function show(v, opt){
+  if (v === "review"){ startReview(); return; }
+  view = v;
+  ["home","subject","quiz","records"].forEach(x => $("view-"+x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", b.dataset.view === v || (v === "quiz" && quiz.review && b.dataset.view === "review")));
+  if (v === "home") renderHome();
+  if (v === "subject") renderSubject(opt);
+  if (v === "records") renderRecords();
+  window.scrollTo(0, 0);
+}
+$("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.view); });
+
+/* ===== ホーム ===== */
+function renderHome(){
+  const d = dayRec(), all = accOf(QS);
+  $("homeStats").innerHTML = [
+    ["今日の解答数", d.answered + "問"],
+    ["今日の正答率", d.answered ? Math.round(d.correct / d.answered * 100) + "%" : "—"],
+    ["解いた問題", all.seen + " / " + QS.length],
+    ["復習待ち", S.review.length + "問"],
+  ].map(([k,v]) => `<div class="stat"><span class="muted small">${k}</span><b>${v}</b></div>`).join("");
+  $("subjList").innerHTML = DATA.subjects.map(s => {
+    const qs = subjQs(s), a = accOf(qs);
+    return `<button class="subj" style="--c:${s.color}" data-s="${s.id}"><b>${esc(s.name)}</b>
+      <span class="small muted">${qs.length}問 ・ ${a.pct === null ? "まだ解いていません" : "正答率 " + a.pct + "%"}</span>
+      <span class="meter"><i style="width:${Math.round(a.seen / qs.length * 100)}%"></i></span></button>`;
+  }).join("");
+  $("homeReviewBtn").textContent = `復習する(${S.review.length}問)`;
+  $("homeReviewBtn").disabled = !S.review.length;
+}
+$("subjList").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) show("subject", b.dataset.s); });
+$("mixBtn").addEventListener("click", () => startQuiz(pickMix(QS, 10, true), "5教科ミックス"));
+$("homeReviewBtn").addEventListener("click", () => startReview());
+
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickMix(list, n, balance){
+  // まだ解いていない問題を優先し、教科がかたよらないように選ぶ
+  const fresh = q => !(S.qs[q.id] && S.qs[q.id].n);
+  let pool = shuffle(list).sort((a, b) => fresh(b) - fresh(a));
+  let out = [];
+  if (balance){
+    const by = {}; pool.forEach(q => (by[q.set.subj.id] = by[q.set.subj.id] || []).push(q));
+    const keys = shuffle(Object.keys(by));
+    while (out.length < n && keys.some(k => by[k].length)) keys.forEach(k => { if (out.length < n && by[k].length) out.push(by[k].shift()); });
+  } else out = pool.slice(0, n);
+  // 同じ大問の問題は続けて並べ、本文を読み直さなくてよいようにする
+  const order = []; out.forEach(q => { if (!order.includes(q.set)) order.push(q.set); });
+  return order.flatMap(st => out.filter(q => q.set === st).sort((a, b) => a.no - b.no));
+}
+
+/* ===== 教科・単元 ===== */
+function renderSubject(sid){
+  sid = SUBJ[sid] ? sid : S.lastSubj; if (!SUBJ[sid]) sid = DATA.subjects[0].id;
+  S.lastSubj = sid; persist();
+  const s = SUBJ[sid];
+  $("subjTabs").innerHTML = DATA.subjects.map(x =>
+    `<button class="btn ${x.id === sid ? "" : "secondary"} mini" style="${x.id === sid ? "background:" + x.color + ";color:#fff" : ""}" data-tab="${x.id}">${esc(x.name)}</button>`).join("");
+  const qs = subjQs(s);
+  $("unitList").innerHTML = `<div class="panel" style="--c:${s.color}">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(s.name)}</h2><span class="muted small">${qs.length}問</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" data-all="${s.id}" style="background:${s.color};color:#fff">${esc(s.name)}を全部解く</button>
+        <button class="btn secondary" data-rand="${s.id}">ランダム10問</button>
+      </div></div>
+    <div class="panel" style="--c:${s.color}">` + s.units.map(u => {
+      const uq = u.sets.flatMap(st => st.qs), a = accOf(uq);
+      return `<div class="unit"><h3>${esc(u.name)} <span class="tag">${uq.length}問</span>${a.pct === null ? "" : `<span class="tag">正答率 ${a.pct}%</span>`}</h3>
+        <div class="small muted">${u.desc}</div>` +
+        u.sets.map(st => {
+          const sa = accOf(st.qs);
+          return `<div class="setrow"><span class="nm">${esc(st.title)} <span class="small muted">(${st.qs.length}問${sa.seen ? "・" + sa.seen + "問解答済み" : ""})</span></span>
+            <button class="btn mini" data-set="${st.id}">解く</button></div>`;
+        }).join("") + `</div>`;
+    }).join("") + `</div>`;
+}
+$("subjTabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) show("subject", b.dataset.tab); });
+$("unitList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.set){ const st = SETS[b.dataset.set]; startQuiz(st.qs, st.subj.name + " ・ " + st.title); }
+  if (b.dataset.all){ const s = SUBJ[b.dataset.all]; startQuiz(subjQs(s), s.name + " ・ 全問"); }
+  if (b.dataset.rand){ const s = SUBJ[b.dataset.rand]; startQuiz(pickMix(subjQs(s), 10, false), s.name + " ・ ランダム10問"); }
+});
+
+/* ===== 問題を解く ===== */
+let quiz = {list:[], i:0, title:"", review:false, results:[]};
+let cur = null;
+function startReview(){
+  const list = S.review.map(id => QBYID[id]).filter(Boolean);
+  if (!list.length){ show("home"); return; }
+  const order = []; list.forEach(q => { if (!order.includes(q.set)) order.push(q.set); });
+  startQuiz(order.flatMap(st => list.filter(q => q.set === st).sort((a, b) => a.no - b.no)), "復習(間違えた問題)", true);
+}
+function startQuiz(list, title, review){
+  if (!list.length) return;
+  quiz = {list, i:0, title, review:!!review, results:[]};
+  show("quiz");
+  renderQ();
+}
+function renderQ(){
+  const q = quiz.list[quiz.i];
+  cur = {q, picked:[], done:false};
+  const st = q.set, multi = q.a.length > 1;
+  $("quizTitle").innerHTML = `<span class="tag s" style="--c:${st.subj.color}">${esc(st.subj.name)}</span>${esc(quiz.title)}`;
+  $("quizCount").textContent = `${quiz.i + 1} / ${quiz.list.length}`;
+  $("quizBar").style.width = (quiz.i / quiz.list.length * 100) + "%";
+  const prev = quiz.i > 0 ? quiz.list[quiz.i - 1].set : null;
+  const lb = $("leadBox");
+  if (st.lead){
+    lb.classList.remove("hidden");
+    if (prev !== st || !$("leadBody").innerHTML){ $("leadBody").innerHTML = st.lead; lb.open = true; }
+    lb.querySelector("summary").textContent = `${st.unit.name} ・ ${st.title}(本文・資料)`;
+  } else { lb.classList.add("hidden"); $("leadBody").innerHTML = ""; }
+  $("quizBox").innerHTML = `
+    <div class="small muted" style="margin-bottom:6px">${esc(st.unit.name)}${st.lead ? "" : " ・ " + esc(st.title)}</div>
+    <div class="qtext"><span class="qno">問${q.no}</span>${q.q}</div>
+    ${multi ? `<p class="small muted" style="margin:6px 0 0">正しいものをすべて選んでから「答え合わせ」を押します(${q.a.length}つ)。</p>` : ""}
+    <div class="choices">${q.c.map((c, k) => `<button class="choice" data-k="${k}"><span class="n">${KANA[k]}</span><span>${c}</span></button>`).join("")}</div>
+    ${multi ? `<div class="row" style="margin-top:12px"><button class="btn" id="checkBtn" disabled>答え合わせ <kbd>Enter</kbd></button></div>` : ""}
+    <div id="after"></div>`;
+  $("quizBox").querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => pick(Number(b.dataset.k))));
+  if (multi) $("checkBtn").addEventListener("click", check);
+  // 同じ大問の2問目以降は、問題が見える位置へ
+  if (st.lead && prev === st){ const y = $("quizBox").getBoundingClientRect().top + window.scrollY - 70; window.scrollTo(0, Math.max(0, y)); }
+  else window.scrollTo(0, 0);
+}
+function pick(k){
+  if (!cur || cur.done || k >= cur.q.c.length) return;
+  if (cur.q.a.length > 1){
+    cur.picked = cur.picked.includes(k) ? cur.picked.filter(x => x !== k) : cur.picked.concat(k);
+    $("quizBox").querySelectorAll(".choice").forEach(b => b.classList.toggle("picked", cur.picked.includes(Number(b.dataset.k))));
+    $("checkBtn").disabled = cur.picked.length !== cur.q.a.length;
+    return;
+  }
+  cur.picked = [k]; check();
+}
+function check(){
+  if (!cur || cur.done || cur.picked.length !== cur.q.a.length) return;
+  cur.done = true;
+  const q = cur.q, ok = cur.picked.slice().sort().join() === q.a.join();
+  record(q, ok, quiz.review);
+  quiz.results.push({q, ok});
+  $("quizBox").querySelectorAll(".choice").forEach(b => {
+    const k = Number(b.dataset.k); b.disabled = true; b.classList.remove("picked");
+    if (q.a.includes(k)) b.classList.add("correct"); else if (cur.picked.includes(k)) b.classList.add("wrong");
+  });
+  if ($("checkBtn")) $("checkBtn").remove();
+  const last = quiz.i === quiz.list.length - 1;
+  $("after").innerHTML = `<div class="feedback ${ok ? "ok" : "ng"}" id="fb">${ok ? "○ 正解!" : "× 不正解 ・ 正解は " + q.a.map(k => KANA[k]).join("・")}</div>
+    <div class="explain"><p>${q.e}</p></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="nextBtn">${last ? "結果を見る" : "次へ"} <kbd>Enter</kbd></button>
+    ${q.set.lead ? `<button class="btn secondary" id="toLead">本文へ戻る <kbd>B</kbd></button>` : ""}</div>`;
+  $("nextBtn").addEventListener("click", next);
+  if ($("toLead")) $("toLead").addEventListener("click", toLead);
+  const fb = $("fb"), r = fb.getBoundingClientRect();
+  if (r.bottom > window.innerHeight - 120) fb.scrollIntoView({block:"center", behavior:"smooth"});
+}
+function toLead(){ $("leadBox").open = true; $("leadBox").scrollIntoView({block:"start", behavior:"smooth"}); }
+function next(){
+  if (!cur || !cur.done) return;
+  if (quiz.i < quiz.list.length - 1){ quiz.i++; renderQ(); return; }
+  showResult();
+}
+function showResult(){
+  cur = null;
+  $("leadBox").classList.add("hidden");
+  $("quizBar").style.width = "100%";
+  const n = quiz.results.length, ok = quiz.results.filter(r => r.ok).length, ng = quiz.results.filter(r => !r.ok);
+  $("quizBox").innerHTML = `<h2>結果: ${n}問中 ${ok}問 正解(${Math.round(ok / n * 100)}%)</h2>
+    ${ng.length ? `<h3>間違えた問題</h3><ul class="reslist">${ng.map(r => `<li><span class="tag s" style="--c:${r.q.set.subj.color}">${esc(r.q.set.subj.name)}</span>${esc(r.q.set.title)} 問${r.q.no}</li>`).join("")}</ul>
+      <p class="small muted">間違えた問題は「復習」に入ります。復習で2回続けて正解すると外れます。</p>` : `<p>全問正解です!</p>`}
+    <div class="row" style="margin-top:12px">
+      ${ng.length ? `<button class="btn" id="redoNg">間違えた問題をもう一度</button>` : ""}
+      <button class="btn secondary" id="again">同じ問題をもう一度</button>
+      <button class="btn secondary" id="back">問題を選ぶ</button>
+    </div>`;
+  const list = quiz.list, title = quiz.title, rv = quiz.review;
+  if ($("redoNg")) $("redoNg").addEventListener("click", () => startQuiz(ng.map(r => r.q), title + "(やり直し)", rv));
+  $("again").addEventListener("click", () => startQuiz(list, title, rv));
+  $("back").addEventListener("click", () => show("subject"));
+  window.scrollTo(0, 0);
+}
+
+/* ===== 学習記録 ===== */
+function renderRecords(){
+  const all = accOf(QS);
+  let total = 0, correct = 0; Object.values(S.days).forEach(d => { total += d.answered; correct += d.correct; });
+  $("recStats").innerHTML = [
+    ["解いた問題", all.seen + " / " + QS.length],
+    ["のべ解答数", total + "問"],
+    ["全体の正答率", total ? Math.round(correct / total * 100) + "%" : "—"],
+    ["復習待ち", S.review.length + "問"],
+  ].map(([k,v]) => `<div class="stat"><span class="muted small">${k}</span><b>${v}</b></div>`).join("");
+  const days = []; for (let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i);
+    const k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); days.push([d, dayRec(k)]); }
+  $("recDays").innerHTML = `<table class="rec"><tr>${days.map(([d]) => `<th>${d.getMonth()+1}/${d.getDate()}</th>`).join("")}</tr>
+    <tr>${days.map(([,r]) => `<td>${r.answered}${r.answered ? `<br><span class="muted">${Math.round(r.correct / r.answered * 100)}%</span>` : ""}</td>`).join("")}</tr></table>`;
+  $("recSubjects").innerHTML = DATA.subjects.map(s => `<div class="panel"><h2 style="color:${s.color}">${esc(s.name)}</h2>
+    <table class="rec"><tr><th>単元</th><th>問題数</th><th>解いた</th><th>正答率</th></tr>` +
+    s.units.map(u => { const uq = u.sets.flatMap(st => st.qs), a = accOf(uq);
+      return `<tr><td>${esc(u.name)}</td><td>${uq.length}</td><td>${a.seen}</td><td>${a.pct === null ? "—" : a.pct + "%"}</td></tr>`; }).join("") +
+    `</table></div>`).join("");
+}
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("学習記録をすべて消します。よろしいですか?")) return;
+  S = {qs:{}, review:[], days:{}, lastSubj:S.lastSubj}; persist(); renderRecords();
+});
+
+/* ===== キーボード ===== */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target.tagName; if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
+  if (view === "quiz" && cur){
+    if (/^[1-6]$/.test(e.key)){ pick(Number(e.key) - 1); e.preventDefault(); return; }
+    if (e.key === "Enter"){ if (t === "BUTTON" && !e.target.disabled) return; if (cur.done) next(); else check(); e.preventDefault(); return; }
+    if ((e.key === "b" || e.key === "B") && cur.q.set.lead){ toLead(); return; }
+  }
+  const map = {h:"home", q:"subject", r:"review", l:"records"}, v = map[e.key.toLowerCase()];
+  if (v && !(e.key === "Enter")) show(v);
+});
+
+show("home");
+</script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
