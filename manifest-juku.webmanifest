@@ -1,0 +1,27 @@
+{
+  "name": "塾の単語帳",
+  "short_name": "塾の単語帳",
+  "lang": "ja",
+  "start_url": "./juku.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#c8553d",
+  "icons": [
+    {
+      "src": "icons/juku-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/juku-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/juku-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
