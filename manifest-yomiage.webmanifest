@@ -1,0 +1,27 @@
+{
+  "name": "よみあげ",
+  "short_name": "よみあげ",
+  "lang": "ja",
+  "start_url": "./yomiage.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icons/yomiage-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/yomiage-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/yomiage-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
